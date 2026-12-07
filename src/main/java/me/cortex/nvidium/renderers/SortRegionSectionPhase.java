@@ -8,7 +8,7 @@ import org.lwjgl.opengl.GL43C;
 
 public class SortRegionSectionPhase extends Phase {
    private final Shader shader = Shader.make()
-         .addSource(ShaderType.COMPUTE, ShaderLoader.parse(new ResourceLocation("nvidium", "sorting/region_section_sorter.comp")))
+         .addSource(ShaderType.COMPUTE, ShaderLoader.parse(new ResourceLocation("novarium", "sorting/region_section_sorter.comp")))
          .compile();
 
    public void dispatch(int sortingRegionCount) {

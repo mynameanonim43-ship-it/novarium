@@ -26,8 +26,8 @@ public final class ReimaginedSkyRenderer {
    private void ensureShader() {
       if (this.shader == null) {
          this.shader = Shader.make()
-               .addSource(ShaderType.VERTEX, ShaderLoader.parse(new ResourceLocation("nvidium", "reimagined/fullscreen.vert")))
-               .addSource(ShaderType.FRAGMENT, ShaderLoader.parse(new ResourceLocation("nvidium", "reimagined/sky.frag")))
+               .addSource(ShaderType.VERTEX, ShaderLoader.parse(new ResourceLocation("novarium", "novarium/fullscreen.vert")))
+               .addSource(ShaderType.FRAGMENT, ShaderLoader.parse(new ResourceLocation("novarium", "novarium/sky.frag")))
                .compile();
       }
    }

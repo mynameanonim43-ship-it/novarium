@@ -82,6 +82,6 @@ public class NvidiumConfig {
    }
 
    private static Path getConfigPath() {
-      return FMLPaths.CONFIGDIR.get().resolve("nvidium-config.json");
+      return FMLPaths.CONFIGDIR.get().resolve("novarium-config.json");
    }
 }

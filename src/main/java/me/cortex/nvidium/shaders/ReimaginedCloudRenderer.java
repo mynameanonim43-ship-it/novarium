@@ -29,8 +29,8 @@ public final class ReimaginedCloudRenderer {
    private void ensureResources() {
       if (this.shader == null) {
          this.shader = Shader.make()
-               .addSource(ShaderType.VERTEX, ShaderLoader.parse(new ResourceLocation("nvidium", "reimagined/fullscreen.vert")))
-               .addSource(ShaderType.FRAGMENT, ShaderLoader.parse(new ResourceLocation("nvidium", "reimagined/clouds.frag")))
+               .addSource(ShaderType.VERTEX, ShaderLoader.parse(new ResourceLocation("novarium", "novarium/fullscreen.vert")))
+               .addSource(ShaderType.FRAGMENT, ShaderLoader.parse(new ResourceLocation("novarium", "novarium/clouds.frag")))
                .compile();
       }
       if (this.depthSamplerId == 0) {

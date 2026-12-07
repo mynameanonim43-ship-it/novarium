@@ -17,9 +17,9 @@ public class TranslucentTerrainRasterizer extends Phase {
    private final int blockSampler = GL33.glGenSamplers();
    private final int lightSampler = GL33.glGenSamplers();
    private final Shader shader = Shader.make()
-         .addSource(ShaderType.TASK, ShaderLoader.parse(new ResourceLocation("nvidium", "terrain/translucent/task.glsl")))
-         .addSource(ShaderType.MESH, ShaderLoader.parse(new ResourceLocation("nvidium", "terrain/translucent/mesh.glsl")))
-         .addSource(ShaderType.FRAGMENT, ShaderLoader.parse(new ResourceLocation("nvidium", "terrain/frag.frag"), builder -> builder.add("TRANSLUCENT_PASS")))
+         .addSource(ShaderType.TASK, ShaderLoader.parse(new ResourceLocation("novarium", "terrain/translucent/task.glsl")))
+         .addSource(ShaderType.MESH, ShaderLoader.parse(new ResourceLocation("novarium", "terrain/translucent/mesh.glsl")))
+         .addSource(ShaderType.FRAGMENT, ShaderLoader.parse(new ResourceLocation("novarium", "terrain/frag.frag"), builder -> builder.add("TRANSLUCENT_PASS")))
          .compile();
 
    public TranslucentTerrainRasterizer() {

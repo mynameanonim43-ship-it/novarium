@@ -8,7 +8,7 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 displayURL="https://github.com/mynameanonim43-ship-it/novarium"
-logoFile="assets/nvidium/novarium.png"
+logoFile="assets/novarium/novarium.png"
 authors="${mod_authors}"
 description='''
 Novarium is a high-performance NVIDIA Mesh Shader engine (Turing/GTX 16xx and newer) with built-in native atmospheric, portal, and cosmic shaders for Minecraft Forge 1.20.1 (Embeddium). Based on Nvidium by Cortex (LGPL-3.0).

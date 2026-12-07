@@ -8,8 +8,8 @@ import org.lwjgl.opengl.NVMeshShader;
 
 public class RegionRasterizer extends Phase {
    private final Shader shader = Shader.make()
-         .addSource(ShaderType.MESH, ShaderLoader.parse(new ResourceLocation("nvidium", "occlusion/region_raster/mesh.glsl")))
-         .addSource(ShaderType.FRAGMENT, ShaderLoader.parse(new ResourceLocation("nvidium", "occlusion/region_raster/fragment.frag")))
+         .addSource(ShaderType.MESH, ShaderLoader.parse(new ResourceLocation("novarium", "occlusion/region_raster/mesh.glsl")))
+         .addSource(ShaderType.FRAGMENT, ShaderLoader.parse(new ResourceLocation("novarium", "occlusion/region_raster/fragment.frag")))
          .compile();
 
    public void raster(int regionCount) {

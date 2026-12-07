@@ -17,9 +17,9 @@ public class PrimaryTerrainRasterizer extends Phase {
    private final int blockSampler = GL33.glGenSamplers();
    private final int lightSampler = GL33.glGenSamplers();
    private final Shader shader = Shader.make()
-         .addSource(ShaderType.TASK, ShaderLoader.parse(new ResourceLocation("nvidium", "terrain/task.glsl")))
-         .addSource(ShaderType.MESH, ShaderLoader.parse(new ResourceLocation("nvidium", "terrain/mesh.glsl")))
-         .addSource(ShaderType.FRAGMENT, ShaderLoader.parse(new ResourceLocation("nvidium", "terrain/frag.frag")))
+         .addSource(ShaderType.TASK, ShaderLoader.parse(new ResourceLocation("novarium", "terrain/task.glsl")))
+         .addSource(ShaderType.MESH, ShaderLoader.parse(new ResourceLocation("novarium", "terrain/mesh.glsl")))
+         .addSource(ShaderType.FRAGMENT, ShaderLoader.parse(new ResourceLocation("novarium", "terrain/frag.frag")))
          .compile();
 
    public PrimaryTerrainRasterizer() {

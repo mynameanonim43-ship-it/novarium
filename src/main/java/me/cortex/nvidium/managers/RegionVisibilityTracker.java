@@ -12,8 +12,8 @@ import org.lwjgl.system.MemoryUtil;
 
 public class RegionVisibilityTracker {
    private final Shader shader = Shader.make()
-         .addSource(ShaderType.MESH, ShaderLoader.parse(new ResourceLocation("nvidium", "occlusion/queries/region/mesh.glsl")))
-         .addSource(ShaderType.FRAGMENT, ShaderLoader.parse(new ResourceLocation("nvidium", "occlusion/queries/region/fragment.frag")))
+         .addSource(ShaderType.MESH, ShaderLoader.parse(new ResourceLocation("novarium", "occlusion/queries/region/mesh.glsl")))
+         .addSource(ShaderType.FRAGMENT, ShaderLoader.parse(new ResourceLocation("novarium", "occlusion/queries/region/fragment.frag")))
          .compile();
    private final DownloadTaskStream downStream;
    private final int[] frustum;

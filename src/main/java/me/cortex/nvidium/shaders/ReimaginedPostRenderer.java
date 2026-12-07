@@ -35,8 +35,8 @@ public final class ReimaginedPostRenderer {
    private void ensureResources(int width, int height) {
       if (this.shader == null) {
          this.shader = Shader.make()
-               .addSource(ShaderType.VERTEX, ShaderLoader.parse(new ResourceLocation("nvidium", "reimagined/fullscreen.vert")))
-               .addSource(ShaderType.FRAGMENT, ShaderLoader.parse(new ResourceLocation("nvidium", "reimagined/post.frag")))
+               .addSource(ShaderType.VERTEX, ShaderLoader.parse(new ResourceLocation("novarium", "novarium/fullscreen.vert")))
+               .addSource(ShaderType.FRAGMENT, ShaderLoader.parse(new ResourceLocation("novarium", "novarium/post.frag")))
                .compile();
       }
       if (this.linearSamplerId == 0) {

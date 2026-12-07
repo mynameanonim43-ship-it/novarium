@@ -16,9 +16,9 @@ public class TemporalTerrainRasterizer extends Phase {
    private final int blockSampler = GL33.glGenSamplers();
    private final int lightSampler = GL33.glGenSamplers();
    private final Shader shader = Shader.make()
-         .addSource(ShaderType.TASK, ShaderLoader.parse(new ResourceLocation("nvidium", "terrain/temporal_task.glsl")))
-         .addSource(ShaderType.MESH, ShaderLoader.parse(new ResourceLocation("nvidium", "terrain/mesh.glsl")))
-         .addSource(ShaderType.FRAGMENT, ShaderLoader.parse(new ResourceLocation("nvidium", "terrain/frag.frag")))
+         .addSource(ShaderType.TASK, ShaderLoader.parse(new ResourceLocation("novarium", "terrain/temporal_task.glsl")))
+         .addSource(ShaderType.MESH, ShaderLoader.parse(new ResourceLocation("novarium", "terrain/mesh.glsl")))
+         .addSource(ShaderType.FRAGMENT, ShaderLoader.parse(new ResourceLocation("novarium", "terrain/frag.frag")))
          .compile();
 
    public TemporalTerrainRasterizer() {

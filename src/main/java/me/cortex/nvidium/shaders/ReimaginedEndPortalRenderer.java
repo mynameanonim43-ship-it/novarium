@@ -40,8 +40,8 @@ public final class ReimaginedEndPortalRenderer {
    private void ensureShader() {
       if (this.shader == null) {
          this.shader = Shader.make()
-               .addSource(ShaderType.VERTEX, ShaderLoader.parse(new ResourceLocation("nvidium", "reimagined/end_portal.vert")))
-               .addSource(ShaderType.FRAGMENT, ShaderLoader.parse(new ResourceLocation("nvidium", "reimagined/end_portal.frag")))
+               .addSource(ShaderType.VERTEX, ShaderLoader.parse(new ResourceLocation("novarium", "novarium/end_portal.vert")))
+               .addSource(ShaderType.FRAGMENT, ShaderLoader.parse(new ResourceLocation("novarium", "novarium/end_portal.frag")))
                .compile();
          int prog = this.shader.getId();
          this.uMvpLoc = GL20C.glGetUniformLocation(prog, "uMVP");

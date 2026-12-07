@@ -18,14 +18,14 @@ import org.lwjgl.opengl.GLCapabilities;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@Mod("nvidium")
+@Mod("novarium")
 public class Nvidium {
-   public static final String MOD_ID = "nvidium";
+   public static final String MOD_ID = "novarium";
    public static final String MOD_VERSION;
-   public static final Logger LOGGER = LoggerFactory.getLogger("Nvidium");
+   public static final Logger LOGGER = LoggerFactory.getLogger("Novarium");
    public static boolean IS_COMPATIBLE = false;
    public static boolean IS_ENABLED = false;
-   public static boolean IS_DEBUG = System.getProperty("nvidium.isDebug", "false").equals("TRUE");
+   public static boolean IS_DEBUG = System.getProperty("novarium.isDebug", "false").equals("TRUE");
    public static boolean SUPPORTS_PERSISTENT_SPARSE_ADDRESSABLE_BUFFER = true;
    public static boolean FORCE_DISABLE = false;
    public static NvidiumConfig config = NvidiumConfig.loadOrCreate();
@@ -42,7 +42,7 @@ public class Nvidium {
    }
 
    private void onClientSetup(final FMLClientSetupEvent event) {
-      LOGGER.info("Nvidium {} initialized on Forge 1.20.1 (IS_COMPATIBLE={}, IS_ENABLED={})", MOD_VERSION, IS_COMPATIBLE, IS_ENABLED);
+      LOGGER.info("Novarium {} initialized on Forge 1.20.1 (IS_COMPATIBLE={}, IS_ENABLED={})", MOD_VERSION, IS_COMPATIBLE, IS_ENABLED);
    }
 
    public static void checkSystemIsCapable() {
@@ -57,7 +57,7 @@ public class Nvidium {
       if (IS_COMPATIBLE) {
          LOGGER.info("All capabilities met");
       } else {
-         LOGGER.warn("Not all requirements met, disabling nvidium");
+         LOGGER.warn("Not all requirements met, disabling Novarium");
       }
 
       if (IS_COMPATIBLE && Util.getPlatform() == Util.OS.LINUX) {
@@ -66,7 +66,7 @@ public class Nvidium {
       }
 
       if (IS_COMPATIBLE) {
-         LOGGER.info("Enabling Nvidium");
+         LOGGER.info("Enabling Novarium");
       }
 
       IS_ENABLED = IS_COMPATIBLE;
@@ -78,6 +78,6 @@ public class Nvidium {
             : null;
       MOD_VERSION = (modFile != null && !modFile.getMods().isEmpty())
             ? modFile.getMods().get(0).getVersion().toString()
-            : "0.3.1";
+            : "1.0.0";
    }
 }

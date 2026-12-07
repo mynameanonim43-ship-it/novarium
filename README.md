@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src/main/resources/assets/nvidium/novarium.png" alt="Novarium Logo" width="160" />
+  <img src="src/main/resources/assets/novarium/novarium.png" alt="Novarium Logo" width="160" />
 </p>
 
 # Novarium

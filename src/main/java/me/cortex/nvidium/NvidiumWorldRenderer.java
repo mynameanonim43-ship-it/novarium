@@ -92,7 +92,7 @@ public class NvidiumWorldRenderer {
    }
 
    public void addDebugInfo(ArrayList<String> debugInfo) {
-      debugInfo.add("Using nvidium renderer: " + Nvidium.MOD_VERSION);
+      debugInfo.add("Using Novarium renderer: " + Nvidium.MOD_VERSION);
       debugInfo.add(
             "Mem"
                   + (Nvidium.SUPPORTS_PERSISTENT_SPARSE_ADDRESSABLE_BUFFER ? "" : " (fallback)")

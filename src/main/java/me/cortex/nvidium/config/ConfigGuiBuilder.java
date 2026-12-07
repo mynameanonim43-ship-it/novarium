@@ -32,8 +32,8 @@ public class ConfigGuiBuilder {
                   .setFlags(OptionFlag.REQUIRES_RENDERER_RELOAD)
                   .build())
             .add(OptionImpl.createBuilder(Boolean.TYPE, store)
-                  .setName(Component.translatable("nvidium.options.enable_reimagined_shaders.name"))
-                  .setTooltip(Component.translatable("nvidium.options.enable_reimagined_shaders.tooltip"))
+                  .setName(Component.translatable("novarium.options.enable_reimagined_shaders.name"))
+                  .setTooltip(Component.translatable("novarium.options.enable_reimagined_shaders.tooltip"))
                   .setControl(TickBoxControl::new)
                   .setImpact(OptionImpact.MEDIUM)
                   .setEnabled(Nvidium.IS_ENABLED)
@@ -56,8 +56,8 @@ public class ConfigGuiBuilder {
 
       list.add(OptionGroup.createBuilder()
             .add(OptionImpl.createBuilder(Integer.TYPE, store)
-                  .setName(Component.translatable("nvidium.options.region_keep_distance.name"))
-                  .setTooltip(Component.translatable("nvidium.options.region_keep_distance.tooltip"))
+                  .setName(Component.translatable("novarium.options.region_keep_distance.name"))
+                  .setTooltip(Component.translatable("novarium.options.region_keep_distance.tooltip"))
                   .setControl(option -> new SliderControl(
                         option,
                         32,
@@ -71,8 +71,8 @@ public class ConfigGuiBuilder {
                   .setFlags()
                   .build())
             .add(OptionImpl.createBuilder(Boolean.TYPE, store)
-                  .setName(Component.translatable("nvidium.options.enable_temporal_coherence.name"))
-                  .setTooltip(Component.translatable("nvidium.options.enable_temporal_coherence.tooltip"))
+                  .setName(Component.translatable("novarium.options.enable_temporal_coherence.name"))
+                  .setTooltip(Component.translatable("novarium.options.enable_temporal_coherence.tooltip"))
                   .setControl(TickBoxControl::new)
                   .setImpact(OptionImpact.MEDIUM)
                   .setEnabled(Nvidium.IS_ENABLED)
@@ -80,8 +80,8 @@ public class ConfigGuiBuilder {
                   .setFlags()
                   .build())
             .add(OptionImpl.createBuilder(Boolean.TYPE, store)
-                  .setName(Component.translatable("nvidium.options.async_bfs.name"))
-                  .setTooltip(Component.translatable("nvidium.options.async_bfs.tooltip"))
+                  .setName(Component.translatable("novarium.options.async_bfs.name"))
+                  .setTooltip(Component.translatable("novarium.options.async_bfs.tooltip"))
                   .setControl(TickBoxControl::new)
                   .setImpact(OptionImpact.HIGH)
                   .setEnabled(Nvidium.IS_ENABLED)
@@ -89,8 +89,8 @@ public class ConfigGuiBuilder {
                   .setFlags(OptionFlag.REQUIRES_RENDERER_RELOAD)
                   .build())
             .add(OptionImpl.createBuilder(Boolean.TYPE, store)
-                  .setName(Component.translatable("nvidium.options.automatic_memory_limit.name"))
-                  .setTooltip(Component.translatable("nvidium.options.automatic_memory_limit.tooltip"))
+                  .setName(Component.translatable("novarium.options.automatic_memory_limit.name"))
+                  .setTooltip(Component.translatable("novarium.options.automatic_memory_limit.tooltip"))
                   .setControl(TickBoxControl::new)
                   .setImpact(OptionImpact.VARIES)
                   .setEnabled(Nvidium.IS_ENABLED)
@@ -98,14 +98,14 @@ public class ConfigGuiBuilder {
                   .setFlags()
                   .build())
             .add(OptionImpl.createBuilder(Integer.TYPE, store)
-                  .setName(Component.translatable("nvidium.options.max_gpu_memory.name"))
-                  .setTooltip(Component.translatable("nvidium.options.max_gpu_memory.tooltip"))
+                  .setName(Component.translatable("novarium.options.max_gpu_memory.name"))
+                  .setTooltip(Component.translatable("novarium.options.max_gpu_memory.tooltip"))
                   .setControl(option -> new SliderControl(
                         option,
                         2048,
                         32768,
                         512,
-                        ControlValueFormatter.translateVariable("nvidium.options.mb")
+                        ControlValueFormatter.translateVariable("novarium.options.mb")
                   ))
                   .setImpact(OptionImpact.VARIES)
                   .setEnabled(Nvidium.IS_ENABLED && !Nvidium.config.automatic_memory)
@@ -113,8 +113,8 @@ public class ConfigGuiBuilder {
                   .setFlags(Nvidium.SUPPORTS_PERSISTENT_SPARSE_ADDRESSABLE_BUFFER ? new OptionFlag[0] : new OptionFlag[]{OptionFlag.REQUIRES_RENDERER_RELOAD})
                   .build())
             .add(OptionImpl.createBuilder(Boolean.TYPE, store)
-                  .setName(Component.translatable("nvidium.options.render_fog.name"))
-                  .setTooltip(Component.translatable("nvidium.options.render_fog.tooltip"))
+                  .setName(Component.translatable("novarium.options.render_fog.name"))
+                  .setTooltip(Component.translatable("novarium.options.render_fog.tooltip"))
                   .setControl(TickBoxControl::new)
                   .setBinding((opts, value) -> opts.render_fog = value, opts -> opts.render_fog)
                   .setEnabled(Nvidium.IS_ENABLED)
@@ -122,15 +122,15 @@ public class ConfigGuiBuilder {
                   .setFlags(OptionFlag.REQUIRES_RENDERER_RELOAD)
                   .build())
             .add(OptionImpl.createBuilder(TranslucencySortingLevel.class, store)
-                  .setName(Component.translatable("nvidium.options.translucency_sorting.name"))
-                  .setTooltip(Component.translatable("nvidium.options.translucency_sorting.tooltip"))
+                  .setName(Component.translatable("novarium.options.translucency_sorting.name"))
+                  .setTooltip(Component.translatable("novarium.options.translucency_sorting.tooltip"))
                   .setControl(opts -> new CyclingControl<>(
                         opts,
                         TranslucencySortingLevel.class,
                         new Component[]{
-                              Component.translatable("nvidium.options.translucency_sorting.none"),
-                              Component.translatable("nvidium.options.translucency_sorting.sections"),
-                              Component.translatable("nvidium.options.translucency_sorting.quads")
+                              Component.translatable("novarium.options.translucency_sorting.none"),
+                              Component.translatable("novarium.options.translucency_sorting.sections"),
+                              Component.translatable("novarium.options.translucency_sorting.quads")
                         }
                   ))
                   .setBinding((opts, value) -> opts.translucency_sorting_level = value, opts -> opts.translucency_sorting_level)
@@ -139,17 +139,17 @@ public class ConfigGuiBuilder {
                   .setFlags(OptionFlag.REQUIRES_RENDERER_RELOAD)
                   .build())
             .add(OptionImpl.createBuilder(StatisticsLoggingLevel.class, store)
-                  .setName(Component.translatable("nvidium.options.statistics_level.name"))
-                  .setTooltip(Component.translatable("nvidium.options.statistics_level.tooltip"))
+                  .setName(Component.translatable("novarium.options.statistics_level.name"))
+                  .setTooltip(Component.translatable("novarium.options.statistics_level.tooltip"))
                   .setControl(opts -> new CyclingControl<>(
                         opts,
                         StatisticsLoggingLevel.class,
                         new Component[]{
-                              Component.translatable("nvidium.options.statistics_level.none"),
-                              Component.translatable("nvidium.options.statistics_level.frustum"),
-                              Component.translatable("nvidium.options.statistics_level.regions"),
-                              Component.translatable("nvidium.options.statistics_level.sections"),
-                              Component.translatable("nvidium.options.statistics_level.quads")
+                              Component.translatable("novarium.options.statistics_level.none"),
+                              Component.translatable("novarium.options.statistics_level.frustum"),
+                              Component.translatable("novarium.options.statistics_level.regions"),
+                              Component.translatable("novarium.options.statistics_level.sections"),
+                              Component.translatable("novarium.options.statistics_level.quads")
                         }
                   ))
                   .setBinding((opts, value) -> opts.statistics_level = value, opts -> opts.statistics_level)
@@ -160,8 +160,8 @@ public class ConfigGuiBuilder {
             .build());
       list.add(OptionGroup.createBuilder()
             .add(OptionImpl.createBuilder(Boolean.TYPE, store)
-                  .setName(Component.translatable("nvidium.options.reimagined_sky_atmosphere.name"))
-                  .setTooltip(Component.translatable("nvidium.options.reimagined_sky_atmosphere.tooltip"))
+                  .setName(Component.translatable("novarium.options.reimagined_sky_atmosphere.name"))
+                  .setTooltip(Component.translatable("novarium.options.reimagined_sky_atmosphere.tooltip"))
                   .setControl(TickBoxControl::new)
                   .setImpact(OptionImpact.LOW)
                   .setEnabled(Nvidium.IS_ENABLED)
@@ -169,14 +169,14 @@ public class ConfigGuiBuilder {
                   .setFlags()
                   .build())
             .add(OptionImpl.createBuilder(SunMoonStyle.class, store)
-                  .setName(Component.translatable("nvidium.options.reimagined_sun_moon_style.name"))
-                  .setTooltip(Component.translatable("nvidium.options.reimagined_sun_moon_style.tooltip"))
+                  .setName(Component.translatable("novarium.options.reimagined_sun_moon_style.name"))
+                  .setTooltip(Component.translatable("novarium.options.reimagined_sun_moon_style.tooltip"))
                   .setControl(opts -> new CyclingControl<>(
                         opts,
                         SunMoonStyle.class,
                         new Component[]{
-                              Component.translatable("nvidium.options.reimagined_sun_moon_style.round"),
-                              Component.translatable("nvidium.options.reimagined_sun_moon_style.square")
+                              Component.translatable("novarium.options.reimagined_sun_moon_style.round"),
+                              Component.translatable("novarium.options.reimagined_sun_moon_style.square")
                         }
                   ))
                   .setImpact(OptionImpact.LOW)
@@ -185,14 +185,14 @@ public class ConfigGuiBuilder {
                   .setFlags()
                   .build())
             .add(OptionImpl.createBuilder(WaterLavaStyle.class, store)
-                  .setName(Component.translatable("nvidium.options.water_lava_style.name"))
-                  .setTooltip(Component.translatable("nvidium.options.water_lava_style.tooltip"))
+                  .setName(Component.translatable("novarium.options.water_lava_style.name"))
+                  .setTooltip(Component.translatable("novarium.options.water_lava_style.tooltip"))
                   .setControl(opts -> new CyclingControl<>(
                         opts,
                         WaterLavaStyle.class,
                         new Component[]{
-                              Component.translatable("nvidium.options.water_lava_style.realistic"),
-                              Component.translatable("nvidium.options.water_lava_style.blocky")
+                              Component.translatable("novarium.options.water_lava_style.realistic"),
+                              Component.translatable("novarium.options.water_lava_style.blocky")
                         }
                   ))
                   .setImpact(OptionImpact.LOW)
@@ -201,8 +201,8 @@ public class ConfigGuiBuilder {
                   .setFlags()
                   .build())
             .add(OptionImpl.createBuilder(Boolean.TYPE, store)
-                  .setName(Component.translatable("nvidium.options.reimagined_clouds.name"))
-                  .setTooltip(Component.translatable("nvidium.options.reimagined_clouds.tooltip"))
+                  .setName(Component.translatable("novarium.options.reimagined_clouds.name"))
+                  .setTooltip(Component.translatable("novarium.options.reimagined_clouds.tooltip"))
                   .setControl(TickBoxControl::new)
                   .setImpact(OptionImpact.MEDIUM)
                   .setEnabled(Nvidium.IS_ENABLED)
@@ -210,14 +210,14 @@ public class ConfigGuiBuilder {
                   .setFlags()
                   .build())
             .add(OptionImpl.createBuilder(CloudStyle.class, store)
-                  .setName(Component.translatable("nvidium.options.cloud_style.name"))
-                  .setTooltip(Component.translatable("nvidium.options.cloud_style.tooltip"))
+                  .setName(Component.translatable("novarium.options.cloud_style.name"))
+                  .setTooltip(Component.translatable("novarium.options.cloud_style.tooltip"))
                   .setControl(opts -> new CyclingControl<>(
                         opts,
                         CloudStyle.class,
                         new Component[]{
-                              Component.translatable("nvidium.options.cloud_style.realistic"),
-                              Component.translatable("nvidium.options.cloud_style.blocky")
+                              Component.translatable("novarium.options.cloud_style.realistic"),
+                              Component.translatable("novarium.options.cloud_style.blocky")
                         }
                   ))
                   .setImpact(OptionImpact.LOW)
@@ -226,8 +226,8 @@ public class ConfigGuiBuilder {
                   .setFlags()
                   .build())
             .add(OptionImpl.createBuilder(Boolean.TYPE, store)
-                  .setName(Component.translatable("nvidium.options.reimagined_night_nebula.name"))
-                  .setTooltip(Component.translatable("nvidium.options.reimagined_night_nebula.tooltip"))
+                  .setName(Component.translatable("novarium.options.reimagined_night_nebula.name"))
+                  .setTooltip(Component.translatable("novarium.options.reimagined_night_nebula.tooltip"))
                   .setControl(TickBoxControl::new)
                   .setImpact(OptionImpact.LOW)
                   .setEnabled(Nvidium.IS_ENABLED)
@@ -235,15 +235,15 @@ public class ConfigGuiBuilder {
                   .setFlags()
                   .build())
             .add(OptionImpl.createBuilder(AuroraMode.class, store)
-                  .setName(Component.translatable("nvidium.options.reimagined_aurora_mode.name"))
-                  .setTooltip(Component.translatable("nvidium.options.reimagined_aurora_mode.tooltip"))
+                  .setName(Component.translatable("novarium.options.reimagined_aurora_mode.name"))
+                  .setTooltip(Component.translatable("novarium.options.reimagined_aurora_mode.tooltip"))
                   .setControl(opts -> new CyclingControl<>(
                         opts,
                         AuroraMode.class,
                         new Component[]{
-                              Component.translatable("nvidium.options.reimagined_aurora_mode.off"),
-                              Component.translatable("nvidium.options.reimagined_aurora_mode.snowy_only"),
-                              Component.translatable("nvidium.options.reimagined_aurora_mode.all_biomes")
+                              Component.translatable("novarium.options.reimagined_aurora_mode.off"),
+                              Component.translatable("novarium.options.reimagined_aurora_mode.snowy_only"),
+                              Component.translatable("novarium.options.reimagined_aurora_mode.all_biomes")
                         }
                   ))
                   .setImpact(OptionImpact.LOW)
@@ -252,8 +252,8 @@ public class ConfigGuiBuilder {
                   .setFlags()
                   .build())
             .add(OptionImpl.createBuilder(Boolean.TYPE, store)
-                  .setName(Component.translatable("nvidium.options.reimagined_rainbow.name"))
-                  .setTooltip(Component.translatable("nvidium.options.reimagined_rainbow.tooltip"))
+                  .setName(Component.translatable("novarium.options.reimagined_rainbow.name"))
+                  .setTooltip(Component.translatable("novarium.options.reimagined_rainbow.tooltip"))
                   .setControl(TickBoxControl::new)
                   .setImpact(OptionImpact.LOW)
                   .setEnabled(Nvidium.IS_ENABLED)
@@ -261,8 +261,8 @@ public class ConfigGuiBuilder {
                   .setFlags()
                   .build())
             .add(OptionImpl.createBuilder(Boolean.TYPE, store)
-                  .setName(Component.translatable("nvidium.options.reimagined_nether_shaders.name"))
-                  .setTooltip(Component.translatable("nvidium.options.reimagined_nether_shaders.tooltip"))
+                  .setName(Component.translatable("novarium.options.reimagined_nether_shaders.name"))
+                  .setTooltip(Component.translatable("novarium.options.reimagined_nether_shaders.tooltip"))
                   .setControl(TickBoxControl::new)
                   .setImpact(OptionImpact.LOW)
                   .setEnabled(Nvidium.IS_ENABLED)
@@ -270,8 +270,8 @@ public class ConfigGuiBuilder {
                   .setFlags()
                   .build())
             .add(OptionImpl.createBuilder(Boolean.TYPE, store)
-                  .setName(Component.translatable("nvidium.options.reimagined_nether_storm.name"))
-                  .setTooltip(Component.translatable("nvidium.options.reimagined_nether_storm.tooltip"))
+                  .setName(Component.translatable("novarium.options.reimagined_nether_storm.name"))
+                  .setTooltip(Component.translatable("novarium.options.reimagined_nether_storm.tooltip"))
                   .setControl(TickBoxControl::new)
                   .setImpact(OptionImpact.LOW)
                   .setEnabled(Nvidium.IS_ENABLED)
@@ -279,8 +279,8 @@ public class ConfigGuiBuilder {
                   .setFlags()
                   .build())
             .add(OptionImpl.createBuilder(Boolean.TYPE, store)
-                  .setName(Component.translatable("nvidium.options.reimagined_end_shaders.name"))
-                  .setTooltip(Component.translatable("nvidium.options.reimagined_end_shaders.tooltip"))
+                  .setName(Component.translatable("novarium.options.reimagined_end_shaders.name"))
+                  .setTooltip(Component.translatable("novarium.options.reimagined_end_shaders.tooltip"))
                   .setControl(TickBoxControl::new)
                   .setImpact(OptionImpact.LOW)
                   .setEnabled(Nvidium.IS_ENABLED)
@@ -288,8 +288,8 @@ public class ConfigGuiBuilder {
                   .setFlags()
                   .build())
             .add(OptionImpl.createBuilder(Boolean.TYPE, store)
-                  .setName(Component.translatable("nvidium.options.reimagined_end_mist.name"))
-                  .setTooltip(Component.translatable("nvidium.options.reimagined_end_mist.tooltip"))
+                  .setName(Component.translatable("novarium.options.reimagined_end_mist.name"))
+                  .setTooltip(Component.translatable("novarium.options.reimagined_end_mist.tooltip"))
                   .setControl(TickBoxControl::new)
                   .setImpact(OptionImpact.LOW)
                   .setEnabled(Nvidium.IS_ENABLED)
@@ -297,8 +297,8 @@ public class ConfigGuiBuilder {
                   .setFlags()
                   .build())
             .add(OptionImpl.createBuilder(Boolean.TYPE, store)
-                  .setName(Component.translatable("nvidium.options.reimagined_waving_blocks.name"))
-                  .setTooltip(Component.translatable("nvidium.options.reimagined_waving_blocks.tooltip"))
+                  .setName(Component.translatable("novarium.options.reimagined_waving_blocks.name"))
+                  .setTooltip(Component.translatable("novarium.options.reimagined_waving_blocks.tooltip"))
                   .setControl(TickBoxControl::new)
                   .setImpact(OptionImpact.LOW)
                   .setEnabled(Nvidium.IS_ENABLED)
@@ -306,8 +306,8 @@ public class ConfigGuiBuilder {
                   .setFlags(NvidiumOptionFlags.REQUIRES_SHADER_RELOAD)
                   .build())
             .add(OptionImpl.createBuilder(Boolean.TYPE, store)
-                  .setName(Component.translatable("nvidium.options.reimagined_glowing_ores.name"))
-                  .setTooltip(Component.translatable("nvidium.options.reimagined_glowing_ores.tooltip"))
+                  .setName(Component.translatable("novarium.options.reimagined_glowing_ores.name"))
+                  .setTooltip(Component.translatable("novarium.options.reimagined_glowing_ores.tooltip"))
                   .setControl(TickBoxControl::new)
                   .setImpact(OptionImpact.LOW)
                   .setEnabled(Nvidium.IS_ENABLED)
@@ -315,8 +315,8 @@ public class ConfigGuiBuilder {
                   .setFlags(NvidiumOptionFlags.REQUIRES_SHADER_RELOAD)
                   .build())
             .add(OptionImpl.createBuilder(Boolean.TYPE, store)
-                  .setName(Component.translatable("nvidium.options.reimagined_post_process.name"))
-                  .setTooltip(Component.translatable("nvidium.options.reimagined_post_process.tooltip"))
+                  .setName(Component.translatable("novarium.options.reimagined_post_process.name"))
+                  .setTooltip(Component.translatable("novarium.options.reimagined_post_process.tooltip"))
                   .setControl(TickBoxControl::new)
                   .setImpact(OptionImpact.LOW)
                   .setEnabled(Nvidium.IS_ENABLED)
@@ -326,8 +326,8 @@ public class ConfigGuiBuilder {
             .build());
       if (Nvidium.IS_COMPATIBLE) {
          pages.add(new OptionPage(
-               OptionIdentifier.create("nvidium", "nvidium"),
-               Component.translatable("nvidium.options.pages.nvidium"),
+               OptionIdentifier.create("novarium", "novarium"),
+               Component.translatable("novarium.options.pages.novarium"),
                ImmutableList.copyOf(list)
          ));
       }
