@@ -182,11 +182,11 @@ NovariumPalette BuildNovariumPalette() {
     p.nightLowerCol = p.nightHorizonCol * 0.78;
 
     // Scene Direct & Ambient Lighting
-    vec3 daySunNoon = vec3(1.42, 1.28, 0.96);
-    vec3 daySunGolden = vec3(1.52, 0.70, 0.32);
+    vec3 daySunNoon = vec3(1.06, 0.96, 0.76);
+    vec3 daySunGolden = vec3(1.20, 0.58, 0.28);
     vec3 clearDaySun = mix(daySunGolden, daySunNoon, noonFactor);
 
-    vec3 dayAmbNoon = mix(vec3(0.34, 0.50, 0.76), biomeSky * 0.72 + vec3(0.24, 0.34, 0.50), 0.45);
+    vec3 dayAmbNoon = mix(vec3(0.28, 0.42, 0.64), biomeSky * 0.60 + vec3(0.20, 0.28, 0.42), 0.45);
     vec3 dayAmbGolden = vec3(0.44, 0.34, 0.44);
     vec3 clearDayAmb = mix(dayAmbGolden, dayAmbNoon, noonFactor);
 

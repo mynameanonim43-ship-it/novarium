@@ -6,6 +6,8 @@ import me.cortex.nvidium.shaders.AtmosphereManager;
 import me.cortex.nvidium.shaders.ReimaginedCloudRenderer;
 import me.cortex.nvidium.shaders.ReimaginedSkyRenderer;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.resources.ResourceLocation;
@@ -14,7 +16,9 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -116,5 +120,18 @@ public class MixinWorldRenderer {
       } else {
          com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(slot, texture);
       }
+   }
+
+   @ModifyConstant(
+      method = "renderSnowAndRain",
+      constant = @Constant(floatValue = 3.0F)
+   )
+   private float novarium$slowDownRainFall(float vanillaBaseSpeed) {
+      if (!AtmosphereManager.isActiveOverworld()) {
+         return vanillaBaseSpeed;
+      }
+      ClientLevel level = Minecraft.getInstance().level;
+      boolean isThunder = level != null && level.getThunderLevel(1.0F) >= 0.25F;
+      return isThunder ? 1.75F : 0.95F;
    }
 }
