@@ -1,0 +1,335 @@
+package me.cortex.nvidium.config;
+
+import com.google.common.collect.ImmutableList;
+import java.util.ArrayList;
+import java.util.List;
+import me.cortex.nvidium.Nvidium;
+import me.cortex.nvidium.sodiumCompat.NvidiumOptionFlags;
+import me.jellysquid.mods.sodium.client.gui.options.OptionFlag;
+import me.jellysquid.mods.sodium.client.gui.options.OptionGroup;
+import me.jellysquid.mods.sodium.client.gui.options.OptionImpact;
+import me.jellysquid.mods.sodium.client.gui.options.OptionImpl;
+import me.jellysquid.mods.sodium.client.gui.options.OptionPage;
+import me.jellysquid.mods.sodium.client.gui.options.control.ControlValueFormatter;
+import me.jellysquid.mods.sodium.client.gui.options.control.CyclingControl;
+import me.jellysquid.mods.sodium.client.gui.options.control.SliderControl;
+import me.jellysquid.mods.sodium.client.gui.options.control.TickBoxControl;
+import net.minecraft.network.chat.Component;
+import org.embeddedt.embeddium.client.gui.options.OptionIdentifier;
+
+public class ConfigGuiBuilder {
+   private static final NvidiumConfigStore store = new NvidiumConfigStore();
+
+   public static void addNvidiumGui(List<OptionPage> pages) {
+      List<OptionGroup> list = new ArrayList<>();
+      list.add(OptionGroup.createBuilder()
+            .add(OptionImpl.createBuilder(Boolean.TYPE, store)
+                  .setName(Component.literal("Disable Novarium"))
+                  .setTooltip(Component.literal("Temporarily disables Novarium Mesh Shaders (does not save; re-enables on relaunch)"))
+                  .setControl(TickBoxControl::new)
+                  .setImpact(OptionImpact.HIGH)
+                  .setBinding((opts, value) -> Nvidium.FORCE_DISABLE = value, opts -> Nvidium.FORCE_DISABLE)
+                  .setFlags(OptionFlag.REQUIRES_RENDERER_RELOAD)
+                  .build())
+            .add(OptionImpl.createBuilder(Boolean.TYPE, store)
+                  .setName(Component.translatable("nvidium.options.enable_reimagined_shaders.name"))
+                  .setTooltip(Component.translatable("nvidium.options.enable_reimagined_shaders.tooltip"))
+                  .setControl(TickBoxControl::new)
+                  .setImpact(OptionImpact.MEDIUM)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setBinding((opts, value) -> opts.enable_reimagined_shaders = value, opts -> opts.enable_reimagined_shaders)
+                  .setFlags(OptionFlag.REQUIRES_RENDERER_RELOAD, NvidiumOptionFlags.REQUIRES_SHADER_RELOAD)
+                  .build())
+            .build());
+      if (Nvidium.IS_COMPATIBLE && !Nvidium.IS_ENABLED && !Nvidium.FORCE_DISABLE) {
+         list.add(OptionGroup.createBuilder()
+               .add(OptionImpl.createBuilder(Boolean.TYPE, store)
+                     .setName(Component.literal("Novarium disabled due to external shaders being loaded"))
+                     .setTooltip(Component.literal("Novarium disabled due to external shaders being loaded"))
+                     .setControl(TickBoxControl::new)
+                     .setImpact(OptionImpact.VARIES)
+                     .setBinding((opts, value) -> {}, opts -> false)
+                     .setFlags()
+                     .build())
+               .build());
+      }
+
+      list.add(OptionGroup.createBuilder()
+            .add(OptionImpl.createBuilder(Integer.TYPE, store)
+                  .setName(Component.translatable("nvidium.options.region_keep_distance.name"))
+                  .setTooltip(Component.translatable("nvidium.options.region_keep_distance.tooltip"))
+                  .setControl(option -> new SliderControl(
+                        option,
+                        32,
+                        256,
+                        1,
+                        x -> Component.literal(x == 32 ? "Vanilla" : (x == 256 ? "Keep All" : x + " chunks"))
+                  ))
+                  .setImpact(OptionImpact.VARIES)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setBinding((opts, value) -> opts.region_keep_distance = value, opts -> opts.region_keep_distance)
+                  .setFlags()
+                  .build())
+            .add(OptionImpl.createBuilder(Boolean.TYPE, store)
+                  .setName(Component.translatable("nvidium.options.enable_temporal_coherence.name"))
+                  .setTooltip(Component.translatable("nvidium.options.enable_temporal_coherence.tooltip"))
+                  .setControl(TickBoxControl::new)
+                  .setImpact(OptionImpact.MEDIUM)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setBinding((opts, value) -> opts.enable_temporal_coherence = value, opts -> opts.enable_temporal_coherence)
+                  .setFlags()
+                  .build())
+            .add(OptionImpl.createBuilder(Boolean.TYPE, store)
+                  .setName(Component.translatable("nvidium.options.async_bfs.name"))
+                  .setTooltip(Component.translatable("nvidium.options.async_bfs.tooltip"))
+                  .setControl(TickBoxControl::new)
+                  .setImpact(OptionImpact.HIGH)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setBinding((opts, value) -> opts.async_bfs = value, opts -> opts.async_bfs)
+                  .setFlags(OptionFlag.REQUIRES_RENDERER_RELOAD)
+                  .build())
+            .add(OptionImpl.createBuilder(Boolean.TYPE, store)
+                  .setName(Component.translatable("nvidium.options.automatic_memory_limit.name"))
+                  .setTooltip(Component.translatable("nvidium.options.automatic_memory_limit.tooltip"))
+                  .setControl(TickBoxControl::new)
+                  .setImpact(OptionImpact.VARIES)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setBinding((opts, value) -> opts.automatic_memory = value, opts -> opts.automatic_memory)
+                  .setFlags()
+                  .build())
+            .add(OptionImpl.createBuilder(Integer.TYPE, store)
+                  .setName(Component.translatable("nvidium.options.max_gpu_memory.name"))
+                  .setTooltip(Component.translatable("nvidium.options.max_gpu_memory.tooltip"))
+                  .setControl(option -> new SliderControl(
+                        option,
+                        2048,
+                        32768,
+                        512,
+                        ControlValueFormatter.translateVariable("nvidium.options.mb")
+                  ))
+                  .setImpact(OptionImpact.VARIES)
+                  .setEnabled(Nvidium.IS_ENABLED && !Nvidium.config.automatic_memory)
+                  .setBinding((opts, value) -> opts.max_geometry_memory = value, opts -> opts.max_geometry_memory)
+                  .setFlags(Nvidium.SUPPORTS_PERSISTENT_SPARSE_ADDRESSABLE_BUFFER ? new OptionFlag[0] : new OptionFlag[]{OptionFlag.REQUIRES_RENDERER_RELOAD})
+                  .build())
+            .add(OptionImpl.createBuilder(Boolean.TYPE, store)
+                  .setName(Component.translatable("nvidium.options.render_fog.name"))
+                  .setTooltip(Component.translatable("nvidium.options.render_fog.tooltip"))
+                  .setControl(TickBoxControl::new)
+                  .setBinding((opts, value) -> opts.render_fog = value, opts -> opts.render_fog)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setImpact(OptionImpact.MEDIUM)
+                  .setFlags(OptionFlag.REQUIRES_RENDERER_RELOAD)
+                  .build())
+            .add(OptionImpl.createBuilder(TranslucencySortingLevel.class, store)
+                  .setName(Component.translatable("nvidium.options.translucency_sorting.name"))
+                  .setTooltip(Component.translatable("nvidium.options.translucency_sorting.tooltip"))
+                  .setControl(opts -> new CyclingControl<>(
+                        opts,
+                        TranslucencySortingLevel.class,
+                        new Component[]{
+                              Component.translatable("nvidium.options.translucency_sorting.none"),
+                              Component.translatable("nvidium.options.translucency_sorting.sections"),
+                              Component.translatable("nvidium.options.translucency_sorting.quads")
+                        }
+                  ))
+                  .setBinding((opts, value) -> opts.translucency_sorting_level = value, opts -> opts.translucency_sorting_level)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setImpact(OptionImpact.MEDIUM)
+                  .setFlags(OptionFlag.REQUIRES_RENDERER_RELOAD)
+                  .build())
+            .add(OptionImpl.createBuilder(StatisticsLoggingLevel.class, store)
+                  .setName(Component.translatable("nvidium.options.statistics_level.name"))
+                  .setTooltip(Component.translatable("nvidium.options.statistics_level.tooltip"))
+                  .setControl(opts -> new CyclingControl<>(
+                        opts,
+                        StatisticsLoggingLevel.class,
+                        new Component[]{
+                              Component.translatable("nvidium.options.statistics_level.none"),
+                              Component.translatable("nvidium.options.statistics_level.frustum"),
+                              Component.translatable("nvidium.options.statistics_level.regions"),
+                              Component.translatable("nvidium.options.statistics_level.sections"),
+                              Component.translatable("nvidium.options.statistics_level.quads")
+                        }
+                  ))
+                  .setBinding((opts, value) -> opts.statistics_level = value, opts -> opts.statistics_level)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setImpact(OptionImpact.LOW)
+                  .setFlags(NvidiumOptionFlags.REQUIRES_SHADER_RELOAD)
+                  .build())
+            .build());
+      list.add(OptionGroup.createBuilder()
+            .add(OptionImpl.createBuilder(Boolean.TYPE, store)
+                  .setName(Component.translatable("nvidium.options.reimagined_sky_atmosphere.name"))
+                  .setTooltip(Component.translatable("nvidium.options.reimagined_sky_atmosphere.tooltip"))
+                  .setControl(TickBoxControl::new)
+                  .setImpact(OptionImpact.LOW)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setBinding((opts, value) -> opts.reimagined_sky_atmosphere = value, opts -> opts.reimagined_sky_atmosphere)
+                  .setFlags()
+                  .build())
+            .add(OptionImpl.createBuilder(SunMoonStyle.class, store)
+                  .setName(Component.translatable("nvidium.options.reimagined_sun_moon_style.name"))
+                  .setTooltip(Component.translatable("nvidium.options.reimagined_sun_moon_style.tooltip"))
+                  .setControl(opts -> new CyclingControl<>(
+                        opts,
+                        SunMoonStyle.class,
+                        new Component[]{
+                              Component.translatable("nvidium.options.reimagined_sun_moon_style.round"),
+                              Component.translatable("nvidium.options.reimagined_sun_moon_style.square")
+                        }
+                  ))
+                  .setImpact(OptionImpact.LOW)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setBinding((opts, value) -> opts.reimagined_sun_moon_style = value, opts -> opts.reimagined_sun_moon_style)
+                  .setFlags()
+                  .build())
+            .add(OptionImpl.createBuilder(WaterLavaStyle.class, store)
+                  .setName(Component.translatable("nvidium.options.water_lava_style.name"))
+                  .setTooltip(Component.translatable("nvidium.options.water_lava_style.tooltip"))
+                  .setControl(opts -> new CyclingControl<>(
+                        opts,
+                        WaterLavaStyle.class,
+                        new Component[]{
+                              Component.translatable("nvidium.options.water_lava_style.realistic"),
+                              Component.translatable("nvidium.options.water_lava_style.blocky")
+                        }
+                  ))
+                  .setImpact(OptionImpact.LOW)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setBinding((opts, value) -> opts.reimagined_water_lava_style = value, opts -> opts.reimagined_water_lava_style)
+                  .setFlags()
+                  .build())
+            .add(OptionImpl.createBuilder(Boolean.TYPE, store)
+                  .setName(Component.translatable("nvidium.options.reimagined_clouds.name"))
+                  .setTooltip(Component.translatable("nvidium.options.reimagined_clouds.tooltip"))
+                  .setControl(TickBoxControl::new)
+                  .setImpact(OptionImpact.MEDIUM)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setBinding((opts, value) -> opts.reimagined_clouds = value, opts -> opts.reimagined_clouds)
+                  .setFlags()
+                  .build())
+            .add(OptionImpl.createBuilder(CloudStyle.class, store)
+                  .setName(Component.translatable("nvidium.options.cloud_style.name"))
+                  .setTooltip(Component.translatable("nvidium.options.cloud_style.tooltip"))
+                  .setControl(opts -> new CyclingControl<>(
+                        opts,
+                        CloudStyle.class,
+                        new Component[]{
+                              Component.translatable("nvidium.options.cloud_style.realistic"),
+                              Component.translatable("nvidium.options.cloud_style.blocky")
+                        }
+                  ))
+                  .setImpact(OptionImpact.LOW)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setBinding((opts, value) -> opts.reimagined_cloud_style = value, opts -> opts.reimagined_cloud_style)
+                  .setFlags()
+                  .build())
+            .add(OptionImpl.createBuilder(Boolean.TYPE, store)
+                  .setName(Component.translatable("nvidium.options.reimagined_night_nebula.name"))
+                  .setTooltip(Component.translatable("nvidium.options.reimagined_night_nebula.tooltip"))
+                  .setControl(TickBoxControl::new)
+                  .setImpact(OptionImpact.LOW)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setBinding((opts, value) -> opts.reimagined_night_nebula = value, opts -> opts.reimagined_night_nebula)
+                  .setFlags()
+                  .build())
+            .add(OptionImpl.createBuilder(AuroraMode.class, store)
+                  .setName(Component.translatable("nvidium.options.reimagined_aurora_mode.name"))
+                  .setTooltip(Component.translatable("nvidium.options.reimagined_aurora_mode.tooltip"))
+                  .setControl(opts -> new CyclingControl<>(
+                        opts,
+                        AuroraMode.class,
+                        new Component[]{
+                              Component.translatable("nvidium.options.reimagined_aurora_mode.off"),
+                              Component.translatable("nvidium.options.reimagined_aurora_mode.snowy_only"),
+                              Component.translatable("nvidium.options.reimagined_aurora_mode.all_biomes")
+                        }
+                  ))
+                  .setImpact(OptionImpact.LOW)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setBinding((opts, value) -> opts.reimagined_aurora_mode = value, opts -> opts.reimagined_aurora_mode)
+                  .setFlags()
+                  .build())
+            .add(OptionImpl.createBuilder(Boolean.TYPE, store)
+                  .setName(Component.translatable("nvidium.options.reimagined_rainbow.name"))
+                  .setTooltip(Component.translatable("nvidium.options.reimagined_rainbow.tooltip"))
+                  .setControl(TickBoxControl::new)
+                  .setImpact(OptionImpact.LOW)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setBinding((opts, value) -> opts.reimagined_rainbow = value, opts -> opts.reimagined_rainbow)
+                  .setFlags()
+                  .build())
+            .add(OptionImpl.createBuilder(Boolean.TYPE, store)
+                  .setName(Component.translatable("nvidium.options.reimagined_nether_shaders.name"))
+                  .setTooltip(Component.translatable("nvidium.options.reimagined_nether_shaders.tooltip"))
+                  .setControl(TickBoxControl::new)
+                  .setImpact(OptionImpact.LOW)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setBinding((opts, value) -> opts.reimagined_nether_shaders = value, opts -> opts.reimagined_nether_shaders)
+                  .setFlags()
+                  .build())
+            .add(OptionImpl.createBuilder(Boolean.TYPE, store)
+                  .setName(Component.translatable("nvidium.options.reimagined_nether_storm.name"))
+                  .setTooltip(Component.translatable("nvidium.options.reimagined_nether_storm.tooltip"))
+                  .setControl(TickBoxControl::new)
+                  .setImpact(OptionImpact.LOW)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setBinding((opts, value) -> opts.reimagined_nether_storm = value, opts -> opts.reimagined_nether_storm)
+                  .setFlags()
+                  .build())
+            .add(OptionImpl.createBuilder(Boolean.TYPE, store)
+                  .setName(Component.translatable("nvidium.options.reimagined_end_shaders.name"))
+                  .setTooltip(Component.translatable("nvidium.options.reimagined_end_shaders.tooltip"))
+                  .setControl(TickBoxControl::new)
+                  .setImpact(OptionImpact.LOW)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setBinding((opts, value) -> opts.reimagined_end_shaders = value, opts -> opts.reimagined_end_shaders)
+                  .setFlags()
+                  .build())
+            .add(OptionImpl.createBuilder(Boolean.TYPE, store)
+                  .setName(Component.translatable("nvidium.options.reimagined_end_mist.name"))
+                  .setTooltip(Component.translatable("nvidium.options.reimagined_end_mist.tooltip"))
+                  .setControl(TickBoxControl::new)
+                  .setImpact(OptionImpact.LOW)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setBinding((opts, value) -> opts.reimagined_end_mist = value, opts -> opts.reimagined_end_mist)
+                  .setFlags()
+                  .build())
+            .add(OptionImpl.createBuilder(Boolean.TYPE, store)
+                  .setName(Component.translatable("nvidium.options.reimagined_waving_blocks.name"))
+                  .setTooltip(Component.translatable("nvidium.options.reimagined_waving_blocks.tooltip"))
+                  .setControl(TickBoxControl::new)
+                  .setImpact(OptionImpact.LOW)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setBinding((opts, value) -> opts.reimagined_waving_blocks = value, opts -> opts.reimagined_waving_blocks)
+                  .setFlags(NvidiumOptionFlags.REQUIRES_SHADER_RELOAD)
+                  .build())
+            .add(OptionImpl.createBuilder(Boolean.TYPE, store)
+                  .setName(Component.translatable("nvidium.options.reimagined_glowing_ores.name"))
+                  .setTooltip(Component.translatable("nvidium.options.reimagined_glowing_ores.tooltip"))
+                  .setControl(TickBoxControl::new)
+                  .setImpact(OptionImpact.LOW)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setBinding((opts, value) -> opts.reimagined_glowing_ores = value, opts -> opts.reimagined_glowing_ores)
+                  .setFlags(NvidiumOptionFlags.REQUIRES_SHADER_RELOAD)
+                  .build())
+            .add(OptionImpl.createBuilder(Boolean.TYPE, store)
+                  .setName(Component.translatable("nvidium.options.reimagined_post_process.name"))
+                  .setTooltip(Component.translatable("nvidium.options.reimagined_post_process.tooltip"))
+                  .setControl(TickBoxControl::new)
+                  .setImpact(OptionImpact.LOW)
+                  .setEnabled(Nvidium.IS_ENABLED)
+                  .setBinding((opts, value) -> opts.reimagined_post_process = value, opts -> opts.reimagined_post_process)
+                  .setFlags()
+                  .build())
+            .build());
+      if (Nvidium.IS_COMPATIBLE) {
+         pages.add(new OptionPage(
+               OptionIdentifier.create("nvidium", "nvidium"),
+               Component.translatable("nvidium.options.pages.nvidium"),
+               ImmutableList.copyOf(list)
+         ));
+      }
+   }
+}
