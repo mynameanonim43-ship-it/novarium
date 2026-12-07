@@ -15,6 +15,10 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
@@ -47,7 +51,7 @@ import org.lwjgl.system.MemoryUtil;
 import java.nio.ByteBuffer;
 
 public final class AtmosphereManager {
-   public static final int UBO_SIZE = 336;
+   public static final int UBO_SIZE = 368;
    public static final int DIM_NONE = 0;
    public static final int DIM_OVERWORLD = 1;
    public static final int DIM_NETHER = 2;
@@ -85,6 +89,11 @@ public final class AtmosphereManager {
    private float dragonPosY = 0.0F;
    private float dragonPosZ = 0.0F;
    private float dragonLightStrength = 0.0F;
+   private float smoothHeldStrength = 0.0F;
+   private float smoothHeldR = 1.0F;
+   private float smoothHeldG = 0.56F;
+   private float smoothHeldB = 0.18F;
+   private float smoothStormFlash = 0.0F;
 
    private final float[] portalData = new float[8];
    private float portalScanCooldown = 0.0F;
@@ -251,6 +260,47 @@ public final class AtmosphereManager {
          } else {
             this.smoothWetness = Math.max(0.0F, this.smoothWetness - dt / 150.0F);
          }
+         if (level.getSkyFlashTime() > 0) {
+            this.smoothStormFlash = Math.min(1.0F, this.smoothStormFlash + dt * 32.0F);
+         } else {
+            this.smoothStormFlash = Math.max(0.0F, this.smoothStormFlash - dt * 6.5F);
+         }
+      } else {
+         this.smoothStormFlash = 0.0F;
+      }
+
+      float targetHeldStr = 0.0F;
+      float targetHeldR = 1.0F;
+      float targetHeldG = 0.56F;
+      float targetHeldB = 0.18F;
+      float heldPosX = (float) camPos.x;
+      float heldPosY = (float) camPos.y;
+      float heldPosZ = (float) camPos.z;
+      if (mc.player != null) {
+         Vec3 look = mc.player.getLookAngle();
+         heldPosX = (float) (camPos.x + look.x * 0.45);
+         heldPosY = (float) (camPos.y - 0.22 + look.y * 0.45);
+         heldPosZ = (float) (camPos.z + look.z * 0.45);
+         if (Nvidium.config.reimagined_held_light) {
+            float[] best = new float[4];
+            evaluateHeldItemLight(mc.player.getMainHandItem(), best);
+            float[] off = new float[4];
+            evaluateHeldItemLight(mc.player.getOffhandItem(), off);
+            if (off[3] > best[3]) {
+               best = off;
+            }
+            targetHeldR = best[0];
+            targetHeldG = best[1];
+            targetHeldB = best[2];
+            targetHeldStr = best[3];
+         }
+      }
+      float heldAlpha = 1.0F - (float) Math.exp(-dt * 11.0);
+      this.smoothHeldStrength = Mth.lerp(heldAlpha, this.smoothHeldStrength, targetHeldStr);
+      if (targetHeldStr > 0.01F) {
+         this.smoothHeldR = Mth.lerp(heldAlpha, this.smoothHeldR, targetHeldR);
+         this.smoothHeldG = Mth.lerp(heldAlpha, this.smoothHeldG, targetHeldG);
+         this.smoothHeldB = Mth.lerp(heldAlpha, this.smoothHeldB, targetHeldB);
       }
       float rainbowStrength = 0.0F;
       if (activeDim == DIM_OVERWORLD && Nvidium.config.reimagined_rainbow) {
@@ -460,7 +510,11 @@ public final class AtmosphereManager {
       boolean roundSunMoon = Nvidium.config.reimagined_sun_moon_style == null || Nvidium.config.reimagined_sun_moon_style == SunMoonStyle.ROUND;
       boolean realisticFluids = Nvidium.config.reimagined_water_lava_style == WaterLavaStyle.REALISTIC;
       boolean realisticClouds = Nvidium.config.reimagined_cloud_style == CloudStyle.REALISTIC;
-      int skyFlags = (Nvidium.config.reimagined_night_nebula ? 1 : 0) | (roundSunMoon ? 2 : 0) | (realisticFluids ? 4 : 0) | (realisticClouds ? 8 : 0);
+      int skyFlags = (Nvidium.config.reimagined_night_nebula ? 1 : 0)
+            | (roundSunMoon ? 2 : 0)
+            | (realisticFluids ? 4 : 0)
+            | (realisticClouds ? 8 : 0)
+            | (Nvidium.config.reimagined_bloom ? 16 : 0);
       MemoryUtil.memPutInt(ptr + 272L, moonPhaseIdx);
       MemoryUtil.memPutInt(ptr + 276L, skyFlags);
       MemoryUtil.memPutInt(ptr + 280L, auroraOrd);
@@ -481,9 +535,51 @@ public final class AtmosphereManager {
       MemoryUtil.memPutFloat(ptr + 328L, this.portalData[6]);
       MemoryUtil.memPutFloat(ptr + 332L, this.portalData[7]);
 
+      MemoryUtil.memPutFloat(ptr + 336L, heldPosX);
+      MemoryUtil.memPutFloat(ptr + 340L, heldPosY);
+      MemoryUtil.memPutFloat(ptr + 344L, heldPosZ);
+      MemoryUtil.memPutFloat(ptr + 348L, this.smoothHeldStrength);
+
+      MemoryUtil.memPutFloat(ptr + 352L, this.smoothHeldR);
+      MemoryUtil.memPutFloat(ptr + 356L, this.smoothHeldG);
+      MemoryUtil.memPutFloat(ptr + 360L, this.smoothHeldB);
+      MemoryUtil.memPutFloat(ptr + 364L, this.smoothStormFlash);
+
       this.stagingBuffer.position(0);
       this.stagingBuffer.limit(UBO_SIZE);
       GL45C.glNamedBufferSubData(this.uboId, 0L, this.stagingBuffer);
+   }
+
+   private static void evaluateHeldItemLight(ItemStack stack, float[] outRgba) {
+      if (stack.isEmpty()) {
+         return;
+      }
+      Item item = stack.getItem();
+      if (item == Items.TORCH || item == Items.LANTERN || item == Items.CAMPFIRE || item == Items.JACK_O_LANTERN) {
+         outRgba[0] = 1.00F; outRgba[1] = 0.56F; outRgba[2] = 0.18F; outRgba[3] = 1.00F;
+      } else if (item == Items.LAVA_BUCKET || item == Items.MAGMA_BLOCK || item == Items.BLAZE_ROD || item == Items.BLAZE_POWDER || item == Items.MAGMA_CREAM) {
+         outRgba[0] = 1.00F; outRgba[1] = 0.36F; outRgba[2] = 0.08F; outRgba[3] = 1.10F;
+      } else if (item == Items.SOUL_TORCH || item == Items.SOUL_LANTERN || item == Items.SOUL_CAMPFIRE) {
+         outRgba[0] = 0.22F; outRgba[1] = 0.86F; outRgba[2] = 1.00F; outRgba[3] = 0.95F;
+      } else if (item == Items.GLOWSTONE || item == Items.GLOWSTONE_DUST || item == Items.SHROOMLIGHT || item == Items.OCHRE_FROGLIGHT) {
+         outRgba[0] = 1.00F; outRgba[1] = 0.78F; outRgba[2] = 0.36F; outRgba[3] = 1.05F;
+      } else if (item == Items.SEA_LANTERN || item == Items.GLOW_INK_SAC || item == Items.GLOW_BERRIES || item == Items.PRISMARINE_CRYSTALS || item == Items.VERDANT_FROGLIGHT) {
+         outRgba[0] = 0.36F; outRgba[1] = 0.94F; outRgba[2] = 0.88F; outRgba[3] = 0.95F;
+      } else if (item == Items.END_ROD || item == Items.BEACON || item == Items.NETHER_STAR || item == Items.PEARLESCENT_FROGLIGHT) {
+         outRgba[0] = 0.88F; outRgba[1] = 0.82F; outRgba[2] = 1.00F; outRgba[3] = 1.00F;
+      } else if (item == Items.AMETHYST_CLUSTER || item == Items.CRYING_OBSIDIAN || item == Items.ENCHANTED_GOLDEN_APPLE) {
+         outRgba[0] = 0.76F; outRgba[1] = 0.32F; outRgba[2] = 1.00F; outRgba[3] = 0.72F;
+      } else if (item == Items.REDSTONE_TORCH || item == Items.REDSTONE_BLOCK) {
+         outRgba[0] = 1.00F; outRgba[1] = 0.18F; outRgba[2] = 0.12F; outRgba[3] = 0.62F;
+      } else if (item instanceof BlockItem bi) {
+         int emit = bi.getBlock().defaultBlockState().getLightEmission();
+         if (emit > 0) {
+            outRgba[0] = 1.00F;
+            outRgba[1] = 0.64F;
+            outRgba[2] = 0.28F;
+            outRgba[3] = Math.min(1.0F, (float) emit / 15.0F);
+         }
+      }
    }
 
    private int addPortalSample(int clusterTotal, float x, float y, float z, float type) {

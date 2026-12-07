@@ -9,6 +9,7 @@
     "minecraft.MixinEnderDragonRenderer",
     "minecraft.MixinEntityRenderDispatcher",
     "minecraft.MixinGameRenderer",
+    "minecraft.MixinLightningBoltRenderer",
     "minecraft.MixinTheEndPortalRenderer",
     "minecraft.MixinWindow",
     "minecraft.MixinWorldRenderer",

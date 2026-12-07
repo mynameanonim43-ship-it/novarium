@@ -31,6 +31,8 @@ public class NvidiumConfig {
    public boolean reimagined_rainbow = true;
    public boolean reimagined_waving_blocks = true;
    public boolean reimagined_glowing_ores = true;
+   public boolean reimagined_held_light = true;
+   public boolean reimagined_bloom = true;
    public boolean reimagined_post_process = true;
    public boolean reimagined_nether_shaders = true;
    public boolean reimagined_nether_storm = true;

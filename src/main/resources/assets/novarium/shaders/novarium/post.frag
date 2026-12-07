@@ -207,6 +207,22 @@ void main() {
         }
     }
 
+    if (atmBloomEnabled()) {
+        vec2 texel = 1.0 / max(atmScreenSize(), vec2(1.0));
+        vec3 bloomAcc = vec3(0.0);
+        const vec2 OFF[4] = vec2[4](vec2(-1.0, -1.0), vec2(1.0, -1.0), vec2(-1.0, 1.0), vec2(1.0, 1.0));
+        for (int i = 0; i < 4; i++) {
+            vec3 s2 = textureLod(sceneTex, clamp(uv + OFF[i] * texel * 5.0, vec2(0.002), vec2(0.998)), 2.2).rgb;
+            float l2 = GetLuminance(s2);
+            bloomAcc += s2 * (smoothstep(0.66, 0.98, l2) * 0.14);
+
+            vec3 s4 = textureLod(sceneTex, clamp(uv + OFF[i] * texel * 16.0, vec2(0.002), vec2(0.998)), 4.0).rgb;
+            float l4 = GetLuminance(s4);
+            bloomAcc += s4 * (smoothstep(0.62, 0.96, l4) * 0.22);
+        }
+        color = clamp01(color + bloomAcc * 0.65);
+    }
+
     ApplyNovariumColorGrade(color);
 
     vec2 centered = uv - 0.5;

@@ -476,12 +476,72 @@ void main() {
         float dither = Bayer8(gl_FragCoord.xy);
         NovariumPalette pal = BuildNovariumPalette();
 
+        float wetReflectMix = 0.0;
+        vec3 wetReflectCol = vec3(0.0);
+
+        if (!skipOpaqueLighting && atmIsOverworld()) {
+            vec3 wp = playerPos + atmCameraPos();
+            float t = atmTime();
+
+            // 1. Underwater Caustics on submerged sunlit terrain blocks
+            if (atmIsEyeInWater() && faceNormal.y > 0.15 && lmCoord.y > 0.20) {
+                vec2 cUV = wp.xz - wp.y * (atmLightDir().xz / max(atmLightDir().y, 0.38));
+                float cA = 1.0 - abs(nvNoise(cUV * 1.35 + vec2(t * 0.48, -t * 0.36)) * 2.0 - 1.0);
+                float cB = 1.0 - abs(nvNoise((mat2(0.8, 0.6, -0.6, 0.8) * cUV) * 1.95 - vec2(t * 0.42, t * 0.54)) * 2.0 - 1.0);
+                float caustics = pow(clamp01(cA * cB * 1.35), 2.6)
+                               * smoothstep(0.20, 0.88, lmCoord.y)
+                               * faceNormal.y
+                               * (0.22 + 0.78 * atmSunVisibility())
+                               * (1.0 - 0.60 * atmRainFactor())
+                               * exp(-lViewPos * 0.032);
+                rimBonus += vec3(0.34, 0.68, 0.78) * caustics * 0.75;
+            }
+
+            // 2. Wet Ground, Rain Puddles & Animated Raindrop Splash Rings
+            float rainF = atmRainFactor();
+            if (rainF > 0.01 && matId != MAT_LAVA && matId != MAT_MAGMA && matId != MAT_EMISSIVE) {
+                float outdoorWet = smoothstep(0.84, 0.96, lmCoord.y) * rainF * (1.0 - atmInSnowy());
+                if (outdoorWet > 0.005) {
+                    colour.rgb *= mix(1.0, 0.78, outdoorWet * (0.45 + 0.55 * max0(faceNormal.y)));
+                    if (faceNormal.y > 0.72) {
+                        float puddle = smoothstep(0.44, 0.64, nvFbm(wp.xz * 0.38)) * outdoorWet;
+                        smoothnessG = max(smoothnessG, mix(0.32, 0.90, puddle));
+                        highlightMult = max(highlightMult, 1.35);
+
+                        vec3 puddleNormal = faceNormal;
+                        if (puddle > 0.05 && lViewPos < 26.0) {
+                            vec2 rCell = floor(wp.xz * 1.9);
+                            vec2 rLoc = fract(wp.xz * 1.9) - 0.5;
+                            float rHash = nvHash(rCell);
+                            float rPhase = fract(t * 1.45 + rHash);
+                            vec2 rCenter = (vec2(rHash, nvHash(rCell + 7.3)) - 0.5) * 0.42;
+                            vec2 diff = rLoc - rCenter;
+                            float rDist = length(diff);
+                            float rRing = exp(-pow2((rDist - rPhase * 0.36) * 24.0)) * (1.0 - rPhase) * smoothstep(26.0, 12.0, lViewPos);
+                            puddleNormal = normalize(faceNormal + vec3(diff.x, 0.0, diff.y) * (rRing * 1.4 * puddle));
+                        }
+
+                        if (puddle > 0.02) {
+                            vec3 reflDir = reflect(nPlayerDir, puddleNormal);
+                            reflDir.y = max(reflDir.y, 0.03);
+                            wetReflectCol = EvaluateAtmosphereSky(pal, reflDir.y, dot(reflDir, atmSunDir()), dither, true, false);
+                            float wetFresnel = pow3(1.0 - max0(dot(puddleNormal, -nPlayerDir)));
+                            wetReflectMix = clamp01(puddle * (0.14 + 0.44 * wetFresnel));
+                        }
+                    }
+                }
+            }
+        }
+
         vec3 shadowMult = vec3(0.0);
         if (skipOpaqueLighting) {
             colour.rgb *= pow2(1.0 - atmDarknessFactor());
         } else {
             ApplyNovariumLighting(colour.rgb, pal, playerPos, lViewPos, faceNormal, lmCoord, subsurfaceMode, smoothnessG, highlightMult, emission, shadowMult);
             colour.rgb += rimBonus;
+            if (wetReflectMix > 0.002) {
+                colour.rgb = mix(colour.rgb, wetReflectCol, wetReflectMix);
+            }
         }
 
         #ifdef RENDER_FOG

@@ -35,6 +35,8 @@ layout(std140, binding = 1) uniform AtmosphereData {
     vec4 dragonLight;
     vec4 portalLight0;
     vec4 portalLight1;
+    vec4 heldLightPosAndStr;
+    vec4 heldLightColorAndFlash;
 };
 
 bool atmEnabled() { return extraParams.x > 0.5; }
@@ -74,6 +76,7 @@ bool atmNebulaEnabled() { return (featureFlags.y & 1u) != 0u; }
 bool atmRoundSunMoon() { return (featureFlags.y & 2u) != 0u; }
 bool atmRealisticFluids() { return (featureFlags.y & 4u) != 0u; }
 bool atmRealisticClouds() { return (featureFlags.y & 8u) != 0u; }
+bool atmBloomEnabled() { return (featureFlags.y & 16u) != 0u; }
 uint atmAuroraMode() { return featureFlags.z; }
 bool atmAuroraEnabled() { return featureFlags.z != 0u; }
 bool atmCloudsEnabled() { return featureFlags.w != 0u; }
@@ -82,6 +85,9 @@ bool atmEndMistEnabled() { return featureFlags.w != 0u; }
 vec4 atmDragonLight() { return dragonLight; }
 vec4 atmPortalLight0() { return portalLight0; }
 vec4 atmPortalLight1() { return portalLight1; }
+vec4 atmHeldLightPos() { return heldLightPosAndStr; }
+vec3 atmHeldLightColor() { return heldLightColorAndFlash.rgb; }
+float atmStormFlash() { return heldLightColorAndFlash.w; }
 
 const float NV_PI = 3.14159265359;
 const float NV_GOLDEN_RATIO = 1.61803398875;
@@ -267,6 +273,7 @@ vec3 EvaluateAtmosphereSky(NovariumPalette p, float VdotU, float VdotS, float di
         }
     }
 
+    skyCol += vec3(0.45, 0.58, 0.88) * (atmStormFlash() * 0.65 * (0.25 + 0.75 * smoothstep(-0.15, 0.45, VdotU)) * (1.0 - GetCaveFactor()));
     skyCol = mix(skyCol, p.caveTintCol, GetCaveFactor() * underMask);
     return max0(skyCol + (dither - 0.5) / 128.0);
 }
@@ -346,6 +353,17 @@ void ApplyDynamicLights(vec3 worldPos, vec3 normalM, inout vec3 blockLighting, i
     }
     AccumulatePortalLight(atmPortalLight0(), worldPos, normalM, blockLighting, dynamicGlow);
     AccumulatePortalLight(atmPortalLight1(), worldPos, normalM, blockLighting, dynamicGlow);
+
+    vec4 hl = atmHeldLightPos();
+    if (hl.w > 0.01) {
+        vec3 toHeld = hl.xyz - worldPos;
+        float d = length(toHeld);
+        float atten = pow2(exp(-d * 0.115)) * smoothstep(14.5, 0.3, d) * hl.w;
+        vec3 dir = (d > 1e-4) ? (toHeld / d) : vec3(0.0, 1.0, 0.0);
+        float ndl = max(dot(normalM, dir) * 0.65 + 0.35, 0.25);
+        float shimmer = 0.95 + 0.05 * sin(atmTime() * 7.5);
+        dynamicGlow += atmHeldLightColor() * 4.2 * atten * ndl * shimmer;
+    }
 }
 
 void ApplyNovariumLighting(
@@ -475,7 +493,8 @@ void ApplyNovariumLighting(
     }
 
     float closeLightLift = 1.0 + max0(88.0 - lViewPos) * (0.0016 * (1.0 - sunVis * sunVis) + 0.004 * rain);
-    vec3 sceneLighting = (sunContrib + skyAmbContrib) * closeLightLift;
+    vec3 lightningTint = vec3(0.48, 0.60, 0.92) * (atmStormFlash() * 0.85 * skyCurve * (0.45 + 0.55 * max0(NdotU)));
+    vec3 sceneLighting = (sunContrib + skyAmbContrib + lightningTint) * closeLightLift;
     vec3 ambientFloor = EvaluateAmbientFloor(skyCurve);
 
     vec3 lightHighlight = vec3(0.0);

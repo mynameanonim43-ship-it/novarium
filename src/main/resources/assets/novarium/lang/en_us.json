@@ -64,6 +64,10 @@
   "novarium.options.reimagined_waving_blocks.tooltip": "Animates leaves, grass, crops, Nether vines/roots, water, and lava directly inside the NVIDIA Mesh Shader stage.",
   "novarium.options.reimagined_glowing_ores.name": "Glowing Ores",
   "novarium.options.reimagined_glowing_ores.tooltip": "Illuminates ore veins on vanilla and modded ore blocks while keeping surrounding stone unlit (0 MB extra VRAM).",
+  "novarium.options.held_light.name": "Dynamic Held Light",
+  "novarium.options.held_light.tooltip": "Allows torches, lanterns, lava buckets, blaze rods, glowstone, amethyst, and modded light-emitting items held in either hand to dynamically light surroundings.",
+  "novarium.options.bloom.name": "Soft Bloom",
+  "novarium.options.bloom.tooltip": "Adds silky hardware-mipmapped glow halos around bright sources like lava, portals, glowing ores, aurora, sun, and lightning.",
   "novarium.options.reimagined_post_process.name": "Novarium Color Grade & Vignette",
   "novarium.options.reimagined_post_process.tooltip": "Runs an ultra-light single-pass post-process for ACES filmic color grading, subtle vignette, portal volumetric aura, Ender Dragon cosmic lighting, and fluid screen distortion."
 }

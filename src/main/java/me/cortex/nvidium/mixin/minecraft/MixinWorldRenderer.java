@@ -8,6 +8,7 @@ import me.cortex.nvidium.shaders.ReimaginedSkyRenderer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -19,6 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LevelRenderer.class)
 public class MixinWorldRenderer {
+   private static final ResourceLocation NOVARIUM_RAIN_TEXTURE = new ResourceLocation("novarium", "textures/environment/rain.png");
    @Redirect(
       method = "renderLevel",
       at = @At(
@@ -99,5 +101,20 @@ public class MixinWorldRenderer {
       AtmosphereManager.getInstance().updateFrame(projectionMatrix, poseStack.last().pose(), camX, camY, camZ, partialTick, -1L);
       ReimaginedCloudRenderer.getInstance().render();
       ci.cancel();
+   }
+
+   @Redirect(
+      method = "renderSnowAndRain",
+      at = @At(
+         value = "INVOKE",
+         target = "Lcom/mojang/blaze3d/systems/RenderSystem;setShaderTexture(ILnet/minecraft/resources/ResourceLocation;)V"
+      )
+   )
+   private void novarium$useRealisticRainTexture(int slot, ResourceLocation texture) {
+      if (AtmosphereManager.isActiveOverworld() && texture != null && "textures/environment/rain.png".equals(texture.getPath())) {
+         com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(slot, NOVARIUM_RAIN_TEXTURE);
+      } else {
+         com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(slot, texture);
+      }
    }
 }

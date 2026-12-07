@@ -2,6 +2,7 @@ package me.cortex.nvidium.shaders;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
+import me.cortex.nvidium.Nvidium;
 import me.cortex.nvidium.gl.shader.Shader;
 import me.cortex.nvidium.gl.shader.ShaderType;
 import me.cortex.nvidium.sodiumCompat.ShaderLoader;
@@ -41,7 +42,7 @@ public final class ReimaginedPostRenderer {
       }
       if (this.linearSamplerId == 0) {
          this.linearSamplerId = GL33C.glGenSamplers();
-         GL33C.glSamplerParameteri(this.linearSamplerId, GL11C.GL_TEXTURE_MIN_FILTER, GL11C.GL_LINEAR);
+         GL33C.glSamplerParameteri(this.linearSamplerId, GL11C.GL_TEXTURE_MIN_FILTER, GL11C.GL_LINEAR_MIPMAP_LINEAR);
          GL33C.glSamplerParameteri(this.linearSamplerId, GL11C.GL_TEXTURE_MAG_FILTER, GL11C.GL_LINEAR);
          GL33C.glSamplerParameteri(this.linearSamplerId, GL11C.GL_TEXTURE_WRAP_S, GL12C.GL_CLAMP_TO_EDGE);
          GL33C.glSamplerParameteri(this.linearSamplerId, GL11C.GL_TEXTURE_WRAP_T, GL12C.GL_CLAMP_TO_EDGE);
@@ -58,7 +59,7 @@ public final class ReimaginedPostRenderer {
             GL11C.glDeleteTextures(this.copyTexId);
          }
          this.copyTexId = GL45C.glCreateTextures(GL11C.GL_TEXTURE_2D);
-         GL45C.glTextureStorage2D(this.copyTexId, 1, GL11C.GL_RGBA8, width, height);
+         GL45C.glTextureStorage2D(this.copyTexId, 5, GL11C.GL_RGBA8, width, height);
          this.copyWidth = width;
          this.copyHeight = height;
       }
@@ -92,6 +93,9 @@ public final class ReimaginedPostRenderer {
             this.copyHeight,
             1
       );
+      if (Nvidium.config.reimagined_bloom) {
+         GL45C.glGenerateTextureMipmap(this.copyTexId);
+      }
 
       mainTarget.bindWrite(false);
 
