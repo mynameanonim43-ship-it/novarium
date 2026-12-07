@@ -7,6 +7,7 @@ import me.cortex.nvidium.config.SunMoonStyle;
 import me.cortex.nvidium.config.WaterLavaStyle;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -93,6 +94,9 @@ public final class AtmosphereManager {
    private float smoothHeldR = 1.0F;
    private float smoothHeldG = 0.56F;
    private float smoothHeldB = 0.18F;
+   private float heldPosX = 0.0F;
+   private float heldPosY = 0.0F;
+   private float heldPosZ = 0.0F;
    private float smoothStormFlash = 0.0F;
 
    private final float[] portalData = new float[8];
@@ -160,6 +164,47 @@ public final class AtmosphereManager {
 
    public float getDragonFlash() {
       return this.dragonFlash;
+   }
+
+   /**
+    * Boosts packed light block-light channel to match the player's held dynamic light for first-person hand and held items.
+    */
+   public int applyHeldLightFull(int packedLight) {
+      if (!isActive() || this.smoothHeldStrength <= 0.02F) {
+         return packedLight;
+      }
+      int dynBlock = Mth.clamp(Math.round(this.smoothHeldStrength * 14.0F), 0, 15);
+      int curBlock = LightTexture.block(packedLight);
+      if (dynBlock <= curBlock) {
+         return packedLight;
+      }
+      int curSky = LightTexture.sky(packedLight);
+      return LightTexture.pack(dynBlock, curSky);
+   }
+
+   /**
+    * Boosts packed light block-light channel for an entity or particle near the active held dynamic light.
+    */
+   public int applyHeldLightToPacked(double wx, double wy, double wz, int packedLight) {
+      if (!isActive() || this.smoothHeldStrength <= 0.02F) {
+         return packedLight;
+      }
+      double dx = wx - (double) this.heldPosX;
+      double dy = wy - (double) this.heldPosY;
+      double dz = wz - (double) this.heldPosZ;
+      double distSq = dx * dx + dy * dy + dz * dz;
+      if (distSq >= 196.0) {
+         return packedLight;
+      }
+      float atten = 1.0F - (float) (Math.sqrt(distSq) / 14.0);
+      atten = atten * atten;
+      int dynBlock = Mth.clamp(Math.round(this.smoothHeldStrength * atten * 14.0F), 0, 15);
+      int curBlock = LightTexture.block(packedLight);
+      if (dynBlock <= curBlock) {
+         return packedLight;
+      }
+      int curSky = LightTexture.sky(packedLight);
+      return LightTexture.pack(dynBlock, curSky);
    }
 
    public void ensureInitialized() {
@@ -273,14 +318,14 @@ public final class AtmosphereManager {
       float targetHeldR = 1.0F;
       float targetHeldG = 0.56F;
       float targetHeldB = 0.18F;
-      float heldPosX = (float) camPos.x;
-      float heldPosY = (float) camPos.y;
-      float heldPosZ = (float) camPos.z;
+      this.heldPosX = (float) camPos.x;
+      this.heldPosY = (float) camPos.y;
+      this.heldPosZ = (float) camPos.z;
       if (mc.player != null) {
          Vec3 look = mc.player.getLookAngle();
-         heldPosX = (float) (camPos.x + look.x * 0.45);
-         heldPosY = (float) (camPos.y - 0.22 + look.y * 0.45);
-         heldPosZ = (float) (camPos.z + look.z * 0.45);
+         this.heldPosX = (float) (camPos.x + look.x * 0.45);
+         this.heldPosY = (float) (camPos.y - 0.22 + look.y * 0.45);
+         this.heldPosZ = (float) (camPos.z + look.z * 0.45);
          if (Nvidium.config.reimagined_held_light) {
             float[] best = new float[4];
             evaluateHeldItemLight(mc.player.getMainHandItem(), best);
@@ -535,9 +580,9 @@ public final class AtmosphereManager {
       MemoryUtil.memPutFloat(ptr + 328L, this.portalData[6]);
       MemoryUtil.memPutFloat(ptr + 332L, this.portalData[7]);
 
-      MemoryUtil.memPutFloat(ptr + 336L, heldPosX);
-      MemoryUtil.memPutFloat(ptr + 340L, heldPosY);
-      MemoryUtil.memPutFloat(ptr + 344L, heldPosZ);
+      MemoryUtil.memPutFloat(ptr + 336L, this.heldPosX);
+      MemoryUtil.memPutFloat(ptr + 340L, this.heldPosY);
+      MemoryUtil.memPutFloat(ptr + 344L, this.heldPosZ);
       MemoryUtil.memPutFloat(ptr + 348L, this.smoothHeldStrength);
 
       MemoryUtil.memPutFloat(ptr + 352L, this.smoothHeldR);

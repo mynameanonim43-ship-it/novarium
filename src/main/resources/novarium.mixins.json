@@ -10,6 +10,7 @@
     "minecraft.MixinEntityRenderDispatcher",
     "minecraft.MixinGameRenderer",
     "minecraft.MixinLightningBoltRenderer",
+    "minecraft.MixinParticle",
     "minecraft.MixinTheEndPortalRenderer",
     "minecraft.MixinWindow",
     "minecraft.MixinWorldRenderer",

@@ -227,26 +227,26 @@ vec3 GetStylizedSunAndMoon(vec3 nPlayerPos, vec3 sunDir, float VdotU, float dith
                 float mu = sqrt(max0(1.0 - min1(nr * nr)));
                 float limb = mix(0.62, 1.0, pow(mu, 0.55));
 
-                vec3 coreHigh = mix(vec3(3.4, 2.35, 1.35), vec3(4.6, 4.15, 3.45), noonFactor);
-                vec3 coreHorizon = vec3(3.9, 1.75, 0.65);
+                vec3 coreHigh = mix(vec3(2.9, 1.95, 1.10), vec3(3.6, 3.20, 2.55), noonFactor);
+                vec3 coreHorizon = vec3(3.4, 1.55, 0.55);
                 vec3 sunCoreCol = mix(coreHigh, coreHorizon, sunLow * 0.72);
                 vec3 sunLimbTint = mix(vec3(1.0, 0.80, 0.56), vec3(1.0, 0.52, 0.22), sunLow);
                 vec3 sunDiscCol = sunCoreCol * mix(sunLimbTint, vec3(1.0), pow(mu, 0.65)) * limb * (1.0 - 0.65 * rainFactor);
 
-                float innerCorona = exp(-max0(nr - 0.85) * 3.4) * 0.55;
-                float outerHalo = exp(-r * 13.5) * 0.34;
+                float innerCorona = exp(-max0(nr - 0.96) * 8.0) * 0.22;
+                float outerHalo = exp(-r * 28.0) * 0.10;
                 float ang = (r > 1e-4) ? atan(suv.y, suv.x) : 0.0;
                 float rotT = atmTime() * 0.055;
                 float ray1 = pow(0.5 + 0.5 * cos(ang * 6.0 + rotT), 4.0);
                 float ray2 = pow(0.5 + 0.5 * cos(ang * 10.0 - rotT * 0.7 + 1.1), 5.0);
                 float rayMask = smoothstep(0.85, 1.15, nr) * exp(-max0(nr - 1.0) * 1.35) * (1.0 - smoothstep(0.20, 0.28, r));
-                float coronaRays = (ray1 * 0.65 + ray2 * 0.35) * rayMask * 0.42 * (1.0 - rainFactor);
+                float coronaRays = (ray1 * 0.65 + ray2 * 0.35) * rayMask * 0.24 * (1.0 - rainFactor);
 
-                vec3 coronaCol = mix(vec3(1.25, 0.62, 0.14), vec3(1.45, 0.42, 0.08), sunLow);
-                coronaCol = mix(coronaCol, vec3(0.45), rainFactor * 0.75) * 3.6;
-                coronaCol *= 0.35 + 0.65 * sunVisibility2 + 0.40 * noonFactor;
+                vec3 coronaCol = mix(vec3(1.15, 0.58, 0.14), vec3(1.35, 0.42, 0.08), sunLow);
+                coronaCol = mix(coronaCol, vec3(0.40), rainFactor * 0.75) * 1.15;
+                coronaCol *= 0.35 + 0.65 * sunVisibility2 + 0.25 * noonFactor;
 
-                outCol += (sunDiscCol * disc + coronaCol * (innerCorona + outerHalo + coronaRays) * 0.38) * envFade * rainFade;
+                outCol += (sunDiscCol * disc + coronaCol * (innerCorona + outerHalo + coronaRays) * 0.34) * envFade * rainFade;
             }
         }
 
@@ -303,11 +303,11 @@ vec3 GetStylizedSunAndMoon(vec3 nPlayerPos, vec3 sunDir, float VdotU, float dith
             float cheb = max(abs(suv.x), abs(suv.y));
             if (cheb < 0.18) {
                 float disc = 1.0 - smoothstep(0.066, 0.073, cheb);
-                float halo = pow2(clamp01(1.0 - cheb / 0.18)) * 0.55;
-                vec3 sunBase = mix(vec3(1.1, 0.55, 0.0), vec3(0.35), rainFactor * 0.75) * 4.5;
-                sunBase *= 0.25 + 0.75 * sunVisibility2 + 0.5 * noonFactor;
-                vec3 sunCore = mix(vec3(3.2, 2.2, 1.3), vec3(4.5, 4.1, 3.4), noonFactor) * (1.0 - 0.65 * rainFactor);
-                outCol += (sunCore * disc + sunBase * halo * 0.35) * envFade * rainFade;
+                float halo = pow2(clamp01(1.0 - cheb / 0.16)) * 0.26;
+                vec3 sunBase = mix(vec3(1.1, 0.55, 0.12), vec3(0.35), rainFactor * 0.75) * 1.45;
+                sunBase *= 0.25 + 0.75 * sunVisibility2 + 0.30 * noonFactor;
+                vec3 sunCore = mix(vec3(2.9, 2.0, 1.15), vec3(3.7, 3.3, 2.65), noonFactor) * (1.0 - 0.65 * rainFactor);
+                outCol += (sunCore * disc + sunBase * halo * 0.32) * envFade * rainFade;
             }
         }
 

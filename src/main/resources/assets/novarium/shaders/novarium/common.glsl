@@ -258,14 +258,14 @@ vec3 EvaluateAtmosphereSky(NovariumPalette p, float VdotU, float VdotS, float di
         skyCol = mix(skyCol * 2.6, atmWaterFogColor(), underMask);
     }
 
-    // Forward-scattering solar/lunar aureole glow
+    // Forward-scattering solar/lunar aureole glow (tight & balanced so sun disc remains crisp)
     if (doGlare) {
         float activeDot = (sunVis > 0.5) ? VdotS : -VdotS;
         if (activeDot > 0.0) {
-            float scatterCore = pow(activeDot, mix(14.0, 6.0, sunVis));
-            float scatterWide = pow(activeDot, 4.0) * 0.28;
-            float mieGlow = (scatterCore * 0.55 + scatterWide) * clearSky;
-            vec3 glowHue = mix(vec3(0.22, 0.28, 0.44), mix(vec3(1.45, 0.66, 0.28), vec3(1.30, 1.15, 0.95), noonFactor), sunVis);
+            float scatterCore = pow(activeDot, mix(48.0, 36.0, sunVis)) * 0.16;
+            float scatterWide = pow(activeDot, 12.0) * 0.055;
+            float mieGlow = (scatterCore + scatterWide) * clearSky;
+            vec3 glowHue = mix(vec3(0.18, 0.24, 0.40), mix(vec3(1.25, 0.58, 0.22), vec3(1.05, 0.92, 0.72), noonFactor), sunVis);
             if (atmIsEyeInWater()) {
                 glowHue += vec3(0.2, 0.5, 0.6) * sunVis;
             }
@@ -339,7 +339,7 @@ void AccumulatePortalLight(vec4 p, vec3 worldPos, vec3 normalM, inout vec3 block
     }
 }
 
-void ApplyDynamicLights(vec3 worldPos, vec3 normalM, inout vec3 blockLighting, inout vec3 dynamicGlow) {
+void ApplyDynamicLights(vec3 worldPos, vec3 normalM, float heldDaySuppress, inout vec3 blockLighting, inout vec3 dynamicGlow) {
     if (atmIsEnd()) {
         vec4 dl = atmDragonLight();
         if (dl.w > 0.01) {
@@ -355,14 +355,14 @@ void ApplyDynamicLights(vec3 worldPos, vec3 normalM, inout vec3 blockLighting, i
     AccumulatePortalLight(atmPortalLight1(), worldPos, normalM, blockLighting, dynamicGlow);
 
     vec4 hl = atmHeldLightPos();
-    if (hl.w > 0.01) {
+    if (hl.w > 0.01 && heldDaySuppress > 0.01) {
         vec3 toHeld = hl.xyz - worldPos;
         float d = length(toHeld);
-        float atten = pow2(exp(-d * 0.115)) * smoothstep(14.5, 0.3, d) * hl.w;
+        float atten = pow2(exp(-d * 0.13)) * smoothstep(13.5, 0.4, d) * hl.w * heldDaySuppress;
         vec3 dir = (d > 1e-4) ? (toHeld / d) : vec3(0.0, 1.0, 0.0);
         float ndl = max(dot(normalM, dir) * 0.65 + 0.35, 0.25);
         float shimmer = 0.95 + 0.05 * sin(atmTime() * 7.5);
-        dynamicGlow += atmHeldLightColor() * 4.2 * atten * ndl * shimmer;
+        dynamicGlow += atmHeldLightColor() * 2.55 * atten * ndl * shimmer;
     }
 }
 
@@ -409,7 +409,7 @@ void ApplyNovariumLighting(
 
         float blockCurve = EvaluateBlockLightCurve(lightmap.x);
         vec3 blockLighting = blockCurve * vec3(0.18, 0.105, 0.075);
-        ApplyDynamicLights(worldPos, normalM, blockLighting, dynamicGlow);
+        ApplyDynamicLights(worldPos, normalM, 1.0, blockLighting, dynamicGlow);
         vec3 minLighting = vec3(0.038 + atmVsBrightness() * 0.055) * vec3(0.75, 0.70, 0.72) + atmNightVision() * vec3(0.5, 0.5, 0.75);
 
         vec3 finalDiffuse = pow2(directionShade) * (blockLighting + dynamicGlow + pow2(ambientColorM) + minLighting) + pow2(emission);
@@ -436,7 +436,7 @@ void ApplyNovariumLighting(
 
         float blockCurve = EvaluateBlockLightCurve(lightmap.x);
         vec3 blockLighting = blockCurve * vec3(0.18, 0.125, 0.11);
-        ApplyDynamicLights(worldPos, normalM, blockLighting, dynamicGlow);
+        ApplyDynamicLights(worldPos, normalM, 1.0, blockLighting, dynamicGlow);
         vec3 minLighting = vec3(0.026 + atmVsBrightness() * 0.045) * vec3(0.68, 0.60, 0.85) + atmNightVision() * vec3(0.5, 0.5, 0.75);
 
         vec3 specCol = vec3(0.0);
@@ -476,7 +476,8 @@ void ApplyNovariumLighting(
     float blockShadowAtten = mix(1.0, 0.68, daylightDecay * clamp01(GetLuminance(directVisibility)));
     blockLighting *= blockShadowAtten;
 
-    ApplyDynamicLights(worldPos, normalM, blockLighting, dynamicGlow);
+    float heldDaySuppress = 1.0 - 0.92 * daylightDecay;
+    ApplyDynamicLights(worldPos, normalM, heldDaySuppress, blockLighting, dynamicGlow);
 
     float skyAmbWeight = mix(skyCurve, pow3(skyCurve) * 0.92, rain * 0.75);
     float hemisphereLift = 0.82 + 0.18 * (NdotU * 0.5 + 0.5);
