@@ -497,19 +497,24 @@ void main() {
                 rimBonus += vec3(0.34, 0.68, 0.78) * caustics * 0.75;
             }
 
-            // 2. Wet Ground, Rain Puddles & Animated Raindrop Splash Rings
-            float rainF = atmRainFactor();
-            if (rainF > 0.01 && matId != MAT_LAVA && matId != MAT_MAGMA && matId != MAT_EMISSIVE) {
-                float outdoorWet = smoothstep(0.84, 0.96, lmCoord.y) * rainF * (1.0 - atmInSnowy());
-                if (outdoorWet > 0.005) {
+            // 2. Wet Ground, Rain Puddles & Animated Raindrop Splash Rings (100% GPU)
+            float wetF = max(atmRainFactor(), atmWetness());
+            if (wetF > 0.004 && matId != MAT_LAVA && matId != MAT_MAGMA && matId != MAT_EMISSIVE) {
+                float wetSmooth = smoothstep1(wetF);
+                float outdoorWet = smoothstep(0.84, 0.96, lmCoord.y) * wetSmooth * (1.0 - atmInSnowy());
+                if (outdoorWet > 0.002) {
                     colour.rgb *= mix(1.0, 0.78, outdoorWet * (0.45 + 0.55 * max0(faceNormal.y)));
                     if (faceNormal.y > 0.72) {
-                        float puddle = smoothstep(0.44, 0.64, nvFbm(wp.xz * 0.38)) * outdoorWet;
-                        smoothnessG = max(smoothnessG, mix(0.32, 0.90, puddle));
-                        highlightMult = max(highlightMult, 1.35);
+                        float puddleNoise = nvFbm(wp.xz * 0.38);
+                        float dryEdge = mix(0.76, 0.44, wetSmooth);
+                        float puddleMask = smoothstep(dryEdge, dryEdge + 0.22, puddleNoise) * smoothstep(0.0, 0.35, outdoorWet);
+                        float puddle = puddleMask * outdoorWet;
+                        smoothnessG = max(smoothnessG, mix(0.28 * outdoorWet, 0.90, puddle));
+                        highlightMult = max(highlightMult, mix(1.0, 1.35, outdoorWet));
 
                         vec3 puddleNormal = faceNormal;
-                        if (puddle > 0.05 && lViewPos < 26.0) {
+                        float rainSplash = atmRainFactor();
+                        if (rainSplash > 0.02 && puddle > 0.04 && lViewPos < 26.0) {
                             vec2 rCell = floor(wp.xz * 1.9);
                             vec2 rLoc = fract(wp.xz * 1.9) - 0.5;
                             float rHash = nvHash(rCell);
@@ -518,10 +523,10 @@ void main() {
                             vec2 diff = rLoc - rCenter;
                             float rDist = length(diff);
                             float rRing = exp(-pow2((rDist - rPhase * 0.36) * 24.0)) * (1.0 - rPhase) * smoothstep(26.0, 12.0, lViewPos);
-                            puddleNormal = normalize(faceNormal + vec3(diff.x, 0.0, diff.y) * (rRing * 1.4 * puddle));
+                            puddleNormal = normalize(faceNormal + vec3(diff.x, 0.0, diff.y) * (rRing * 1.4 * puddle * rainSplash));
                         }
 
-                        if (puddle > 0.02) {
+                        if (puddle > 0.005) {
                             vec3 reflDir = reflect(nPlayerDir, puddleNormal);
                             reflDir.y = max(reflDir.y, 0.03);
                             wetReflectCol = EvaluateAtmosphereSky(pal, reflDir.y, dot(reflDir, atmSunDir()), dither, true, false);

@@ -52,7 +52,7 @@ import org.lwjgl.system.MemoryUtil;
 import java.nio.ByteBuffer;
 
 public final class AtmosphereManager {
-   public static final int UBO_SIZE = 368;
+   public static final int UBO_SIZE = 384;
    public static final int DIM_NONE = 0;
    public static final int DIM_OVERWORLD = 1;
    public static final int DIM_NETHER = 2;
@@ -81,6 +81,7 @@ public final class AtmosphereManager {
    private float smoothNetherR = 0.40F;
    private float smoothNetherG = 0.14F;
    private float smoothNetherB = 0.06F;
+   private ClientLevel lastLevel = null;
    private float smoothWetness = 0.0F;
    private float frameTimeCounter = 0.0F;
    private float smoothDragonPresence = 0.0F;
@@ -247,6 +248,11 @@ public final class AtmosphereManager {
       if (level == null) {
          return;
       }
+      if (level != this.lastLevel) {
+         this.lastLevel = level;
+         this.smoothWetness = 0.0F;
+         this.smoothStormFlash = 0.0F;
+      }
 
       long now = System.nanoTime();
       float dt = Math.min(0.25F, Math.max(0.0F, (float) ((now - this.lastNanoTime) * 1.0E-9)));
@@ -303,7 +309,7 @@ public final class AtmosphereManager {
          if (rain > 0.1F) {
             this.smoothWetness = Math.min(1.0F, this.smoothWetness + dt * 0.12F);
          } else {
-            this.smoothWetness = Math.max(0.0F, this.smoothWetness - dt / 150.0F);
+            this.smoothWetness = Math.max(0.0F, this.smoothWetness - dt / 32.0F);
          }
          if (level.getSkyFlashTime() > 0) {
             this.smoothStormFlash = Math.min(1.0F, this.smoothStormFlash + dt * 32.0F);
@@ -311,6 +317,7 @@ public final class AtmosphereManager {
             this.smoothStormFlash = Math.max(0.0F, this.smoothStormFlash - dt * 6.5F);
          }
       } else {
+         this.smoothWetness = 0.0F;
          this.smoothStormFlash = 0.0F;
       }
 
@@ -349,8 +356,9 @@ public final class AtmosphereManager {
       }
       float rainbowStrength = 0.0F;
       if (activeDim == DIM_OVERWORLD && Nvidium.config.reimagined_rainbow) {
-         float wetMask = Mth.clamp((this.smoothWetness - 0.15F) / 0.85F, 0.0F, 1.0F);
-         rainbowStrength = (float) Math.sqrt(wetMask) * (1.0F - rainFactor) * sunVisibility;
+         float w = Mth.clamp(this.smoothWetness, 0.0F, 1.0F);
+         float smoothW = w * w * (3.0F - 2.0F * w);
+         rainbowStrength = smoothW * (1.0F - rainFactor) * sunVisibility;
       }
 
       BlockPos camBlockPos = BlockPos.containing(camPos);
@@ -589,6 +597,11 @@ public final class AtmosphereManager {
       MemoryUtil.memPutFloat(ptr + 356L, this.smoothHeldG);
       MemoryUtil.memPutFloat(ptr + 360L, this.smoothHeldB);
       MemoryUtil.memPutFloat(ptr + 364L, this.smoothStormFlash);
+
+      MemoryUtil.memPutFloat(ptr + 368L, this.smoothWetness);
+      MemoryUtil.memPutFloat(ptr + 372L, 0.0F);
+      MemoryUtil.memPutFloat(ptr + 376L, 0.0F);
+      MemoryUtil.memPutFloat(ptr + 380L, 0.0F);
 
       this.stagingBuffer.position(0);
       this.stagingBuffer.limit(UBO_SIZE);

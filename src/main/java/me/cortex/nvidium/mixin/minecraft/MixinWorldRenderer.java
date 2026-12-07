@@ -132,6 +132,6 @@ public class MixinWorldRenderer {
       }
       ClientLevel level = Minecraft.getInstance().level;
       boolean isThunder = level != null && level.getThunderLevel(1.0F) >= 0.25F;
-      return isThunder ? 1.75F : 0.95F;
+      return isThunder ? 0.95F : 0.52F;
    }
 }

@@ -37,6 +37,7 @@ layout(std140, binding = 1) uniform AtmosphereData {
     vec4 portalLight1;
     vec4 heldLightPosAndStr;
     vec4 heldLightColorAndFlash;
+    vec4 weatherExtras;
 };
 
 bool atmEnabled() { return extraParams.x > 0.5; }
@@ -88,6 +89,7 @@ vec4 atmPortalLight1() { return portalLight1; }
 vec4 atmHeldLightPos() { return heldLightPosAndStr; }
 vec3 atmHeldLightColor() { return heldLightColorAndFlash.rgb; }
 float atmStormFlash() { return heldLightColorAndFlash.w; }
+float atmWetness() { return weatherExtras.x; }
 
 const float NV_PI = 3.14159265359;
 const float NV_GOLDEN_RATIO = 1.61803398875;
