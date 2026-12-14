@@ -2,7 +2,7 @@ package me.cortex.nvidium.mixin.minecraft;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import me.cortex.nvidium.shaders.AtmosphereManager;
-import me.cortex.nvidium.shaders.ReimaginedEndPortalRenderer;
+import me.cortex.nvidium.shaders.NovariumEndPortalRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
 import net.minecraft.world.level.block.entity.TheEndPortalBlockEntity;
@@ -25,7 +25,7 @@ public abstract class MixinTheEndPortalRenderer<T extends TheEndPortalBlockEntit
       at = @At("HEAD"),
       cancellable = true
    )
-   private void nvidium$renderReimaginedEndPortal(
+   private void novarium$renderEndPortal(
          T blockEntity,
          float partialTick,
          PoseStack poseStack,
@@ -37,7 +37,7 @@ public abstract class MixinTheEndPortalRenderer<T extends TheEndPortalBlockEntit
       if (!AtmosphereManager.isActive() || blockEntity.getLevel() == null) {
          return;
       }
-      ReimaginedEndPortalRenderer.getInstance().render(
+      NovariumEndPortalRenderer.getInstance().render(
             blockEntity,
             poseStack,
             this.getOffsetDown(),

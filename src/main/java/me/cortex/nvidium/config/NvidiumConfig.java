@@ -20,24 +20,24 @@ public class NvidiumConfig {
    public boolean render_fog = true;
    public TranslucencySortingLevel translucency_sorting_level = TranslucencySortingLevel.QUADS;
    public StatisticsLoggingLevel statistics_level = StatisticsLoggingLevel.NONE;
-   public boolean enable_reimagined_shaders = true;
-   public boolean reimagined_sky_atmosphere = true;
-   public SunMoonStyle reimagined_sun_moon_style = SunMoonStyle.ROUND;
-   public WaterLavaStyle reimagined_water_lava_style = WaterLavaStyle.BLOCKY;
-   public boolean reimagined_clouds = true;
-   public CloudStyle reimagined_cloud_style = CloudStyle.BLOCKY;
-   public boolean reimagined_night_nebula = true;
-   public AuroraMode reimagined_aurora_mode = AuroraMode.ALL_BIOMES;
-   public boolean reimagined_rainbow = true;
-   public boolean reimagined_waving_blocks = true;
-   public boolean reimagined_glowing_ores = true;
-   public boolean reimagined_held_light = true;
-   public boolean reimagined_bloom = true;
-   public boolean reimagined_post_process = true;
-   public boolean reimagined_nether_shaders = true;
-   public boolean reimagined_nether_storm = true;
-   public boolean reimagined_end_shaders = true;
-   public boolean reimagined_end_mist = true;
+   public boolean enable_novarium_shaders = true;
+   public boolean novarium_sky_atmosphere = true;
+   public SunMoonStyle novarium_sun_moon_style = SunMoonStyle.ROUND;
+   public WaterLavaStyle novarium_water_lava_style = WaterLavaStyle.BLOCKY;
+   public boolean novarium_clouds = true;
+   public CloudStyle novarium_cloud_style = CloudStyle.BLOCKY;
+   public boolean novarium_night_nebula = true;
+   public AuroraMode novarium_aurora_mode = AuroraMode.ALL_BIOMES;
+   public boolean novarium_rainbow = true;
+   public boolean novarium_waving_blocks = true;
+   public boolean novarium_glowing_ores = true;
+   public boolean novarium_held_light = true;
+   public boolean novarium_bloom = true;
+   public boolean novarium_post_process = true;
+   public boolean novarium_nether_shaders = true;
+   public boolean novarium_nether_storm = true;
+   public boolean novarium_end_shaders = true;
+   public boolean novarium_end_mist = true;
    private static final Gson GSON = (new GsonBuilder())
          .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
          .setPrettyPrinting()
@@ -53,17 +53,17 @@ public class NvidiumConfig {
          try (FileReader filereader = new FileReader(path.toFile())) {
             NvidiumConfig loaded = GSON.fromJson(filereader, NvidiumConfig.class);
             if (loaded != null) {
-               if (loaded.reimagined_aurora_mode == null) {
-                  loaded.reimagined_aurora_mode = AuroraMode.ALL_BIOMES;
+               if (loaded.novarium_aurora_mode == null) {
+                  loaded.novarium_aurora_mode = AuroraMode.ALL_BIOMES;
                }
-               if (loaded.reimagined_sun_moon_style == null) {
-                  loaded.reimagined_sun_moon_style = SunMoonStyle.ROUND;
+               if (loaded.novarium_sun_moon_style == null) {
+                  loaded.novarium_sun_moon_style = SunMoonStyle.ROUND;
                }
-               if (loaded.reimagined_water_lava_style == null) {
-                  loaded.reimagined_water_lava_style = WaterLavaStyle.BLOCKY;
+               if (loaded.novarium_water_lava_style == null) {
+                  loaded.novarium_water_lava_style = WaterLavaStyle.BLOCKY;
                }
-               if (loaded.reimagined_cloud_style == null) {
-                  loaded.reimagined_cloud_style = CloudStyle.BLOCKY;
+               if (loaded.novarium_cloud_style == null) {
+                  loaded.novarium_cloud_style = CloudStyle.BLOCKY;
                }
                return loaded;
             }

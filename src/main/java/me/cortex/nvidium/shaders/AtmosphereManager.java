@@ -121,7 +121,7 @@ public final class AtmosphereManager {
    }
 
    public static int getActiveDimensionId() {
-      if (!Nvidium.IS_ENABLED || !Nvidium.config.enable_reimagined_shaders) {
+      if (!Nvidium.IS_ENABLED || !Nvidium.config.enable_novarium_shaders) {
          return DIM_NONE;
       }
       Minecraft mc = Minecraft.getInstance();
@@ -132,10 +132,10 @@ public final class AtmosphereManager {
       if (level.dimension() == Level.OVERWORLD) {
          return DIM_OVERWORLD;
       }
-      if (level.dimension() == Level.NETHER && Nvidium.config.reimagined_nether_shaders) {
+      if (level.dimension() == Level.NETHER && Nvidium.config.novarium_nether_shaders) {
          return DIM_NETHER;
       }
-      if (level.dimension() == Level.END && Nvidium.config.reimagined_end_shaders) {
+      if (level.dimension() == Level.END && Nvidium.config.novarium_end_shaders) {
          return DIM_END;
       }
       return DIM_NONE;
@@ -333,7 +333,7 @@ public final class AtmosphereManager {
          this.heldPosX = (float) (camPos.x + look.x * 0.45);
          this.heldPosY = (float) (camPos.y - 0.22 + look.y * 0.45);
          this.heldPosZ = (float) (camPos.z + look.z * 0.45);
-         if (Nvidium.config.reimagined_held_light) {
+         if (Nvidium.config.novarium_held_light) {
             float[] best = new float[4];
             evaluateHeldItemLight(mc.player.getMainHandItem(), best);
             float[] off = new float[4];
@@ -355,7 +355,7 @@ public final class AtmosphereManager {
          this.smoothHeldB = Mth.lerp(heldAlpha, this.smoothHeldB, targetHeldB);
       }
       float rainbowStrength = 0.0F;
-      if (activeDim == DIM_OVERWORLD && Nvidium.config.reimagined_rainbow) {
+      if (activeDim == DIM_OVERWORLD && Nvidium.config.novarium_rainbow) {
          float w = Mth.clamp(this.smoothWetness, 0.0F, 1.0F);
          float smoothW = w * w * (3.0F - 2.0F * w);
          rainbowStrength = smoothW * (1.0F - rainFactor) * sunVisibility;
@@ -551,23 +551,23 @@ public final class AtmosphereManager {
       MemoryUtil.memPutFloat(ptr + 264L, waterFogColorB);
       MemoryUtil.memPutFloat(ptr + 268L, rainbowStrength);
 
-      int auroraOrd = Nvidium.config.reimagined_aurora_mode != null ? Nvidium.config.reimagined_aurora_mode.ordinal() : 2;
+      int auroraOrd = Nvidium.config.novarium_aurora_mode != null ? Nvidium.config.novarium_aurora_mode.ordinal() : 2;
       int cloudsOrStorm;
       if (activeDim == DIM_NETHER) {
-         cloudsOrStorm = Nvidium.config.reimagined_nether_storm ? 1 : 0;
+         cloudsOrStorm = Nvidium.config.novarium_nether_storm ? 1 : 0;
       } else if (activeDim == DIM_END) {
-         cloudsOrStorm = Nvidium.config.reimagined_end_mist ? 1 : 0;
+         cloudsOrStorm = Nvidium.config.novarium_end_mist ? 1 : 0;
       } else {
-         cloudsOrStorm = Nvidium.config.reimagined_clouds ? 1 : 0;
+         cloudsOrStorm = Nvidium.config.novarium_clouds ? 1 : 0;
       }
-      boolean roundSunMoon = Nvidium.config.reimagined_sun_moon_style == null || Nvidium.config.reimagined_sun_moon_style == SunMoonStyle.ROUND;
-      boolean realisticFluids = Nvidium.config.reimagined_water_lava_style == WaterLavaStyle.REALISTIC;
-      boolean realisticClouds = Nvidium.config.reimagined_cloud_style == CloudStyle.REALISTIC;
-      int skyFlags = (Nvidium.config.reimagined_night_nebula ? 1 : 0)
+      boolean roundSunMoon = Nvidium.config.novarium_sun_moon_style == null || Nvidium.config.novarium_sun_moon_style == SunMoonStyle.ROUND;
+      boolean realisticFluids = Nvidium.config.novarium_water_lava_style == WaterLavaStyle.REALISTIC;
+      boolean realisticClouds = Nvidium.config.novarium_cloud_style == CloudStyle.REALISTIC;
+      int skyFlags = (Nvidium.config.novarium_night_nebula ? 1 : 0)
             | (roundSunMoon ? 2 : 0)
             | (realisticFluids ? 4 : 0)
             | (realisticClouds ? 8 : 0)
-            | (Nvidium.config.reimagined_bloom ? 16 : 0);
+            | (Nvidium.config.novarium_bloom ? 16 : 0);
       MemoryUtil.memPutInt(ptr + 272L, moonPhaseIdx);
       MemoryUtil.memPutInt(ptr + 276L, skyFlags);
       MemoryUtil.memPutInt(ptr + 280L, auroraOrd);
@@ -853,7 +853,7 @@ public final class AtmosphereManager {
                float n24 = tiledValueNoise(x, y, 24, 4242);
                float n48 = tiledValueNoise(x, y, 48, 9001);
                float rawCloud = n12 * 0.55F + n24 * 0.30F + n48 * 0.15F;
-               // ~62-65% open clear sky (0.0), ~35% distinct puffy blocky Reimagined cloud islands
+               // ~62-65% open clear sky (0.0), ~35% distinct puffy blocky cloud islands
                float nCloud = Mth.clamp((rawCloud - 0.52F) / 0.22F, 0.0F, 1.0F);
 
                float n16 = tiledValueNoise(x, y, 16, 2027);

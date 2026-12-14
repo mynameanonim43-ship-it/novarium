@@ -18,8 +18,8 @@ import org.lwjgl.opengl.GL30C;
 import org.lwjgl.opengl.GL33C;
 import org.lwjgl.opengl.GL45C;
 
-public final class ReimaginedEndPortalRenderer {
-   private static final ReimaginedEndPortalRenderer INSTANCE = new ReimaginedEndPortalRenderer();
+public final class NovariumEndPortalRenderer {
+   private static final NovariumEndPortalRenderer INSTANCE = new NovariumEndPortalRenderer();
 
    private Shader shader;
    private int uMvpLoc = -1;
@@ -30,10 +30,10 @@ public final class ReimaginedEndPortalRenderer {
    private final Matrix4f mvp = new Matrix4f();
    private final float[] mvpBuf = new float[16];
 
-   private ReimaginedEndPortalRenderer() {
+   private NovariumEndPortalRenderer() {
    }
 
-   public static ReimaginedEndPortalRenderer getInstance() {
+   public static NovariumEndPortalRenderer getInstance() {
       return INSTANCE;
    }
 

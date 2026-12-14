@@ -3,8 +3,8 @@ package me.cortex.nvidium.mixin.minecraft;
 import com.mojang.blaze3d.vertex.PoseStack;
 import me.cortex.nvidium.Nvidium;
 import me.cortex.nvidium.shaders.AtmosphereManager;
-import me.cortex.nvidium.shaders.ReimaginedCloudRenderer;
-import me.cortex.nvidium.shaders.ReimaginedSkyRenderer;
+import me.cortex.nvidium.shaders.NovariumCloudRenderer;
+import me.cortex.nvidium.shaders.NovariumSkyRenderer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -59,7 +59,7 @@ public class MixinWorldRenderer {
       at = @At("HEAD"),
       cancellable = true
    )
-   private void nvidium$renderReimaginedSky(
+   private void novarium$renderSky(
          PoseStack poseStack,
          Matrix4f projectionMatrix,
          float partialTick,
@@ -69,7 +69,7 @@ public class MixinWorldRenderer {
          CallbackInfo ci
    ) {
       boolean isEndOrNether = AtmosphereManager.isActiveEnd() || AtmosphereManager.isActiveNether();
-      if (!isEndOrNether && (isFoggy || !AtmosphereManager.isActiveOverworld() || !Nvidium.config.reimagined_sky_atmosphere)) {
+      if (!isEndOrNether && (isFoggy || !AtmosphereManager.isActiveOverworld() || !Nvidium.config.novarium_sky_atmosphere)) {
          return;
       }
       FogType fogType = camera.getFluidInCamera();
@@ -80,7 +80,7 @@ public class MixinWorldRenderer {
       skyFogSetup.run();
       Vec3 camPos = camera.getPosition();
       AtmosphereManager.getInstance().updateFrame(projectionMatrix, poseStack.last().pose(), camPos.x, camPos.y, camPos.z, partialTick, -1L);
-      ReimaginedSkyRenderer.getInstance().render();
+      NovariumSkyRenderer.getInstance().render();
       ci.cancel();
    }
 
@@ -89,7 +89,7 @@ public class MixinWorldRenderer {
       at = @At("HEAD"),
       cancellable = true
    )
-   private void nvidium$renderReimaginedClouds(
+   private void novarium$renderClouds(
          PoseStack poseStack,
          Matrix4f projectionMatrix,
          float partialTick,
@@ -98,12 +98,12 @@ public class MixinWorldRenderer {
          double camZ,
          CallbackInfo ci
    ) {
-      if (!AtmosphereManager.isActiveOverworld() || !Nvidium.config.reimagined_clouds) {
+      if (!AtmosphereManager.isActiveOverworld() || !Nvidium.config.novarium_clouds) {
          return;
       }
 
       AtmosphereManager.getInstance().updateFrame(projectionMatrix, poseStack.last().pose(), camX, camY, camZ, partialTick, -1L);
-      ReimaginedCloudRenderer.getInstance().render();
+      NovariumCloudRenderer.getInstance().render();
       ci.cancel();
    }
 

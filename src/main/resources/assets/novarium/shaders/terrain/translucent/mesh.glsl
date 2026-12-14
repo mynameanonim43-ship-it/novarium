@@ -14,7 +14,7 @@
 #import <novarium:occlusion/scene.glsl>
 #import <novarium:terrain/fog.glsl>
 #import <novarium:terrain/vertex_format.glsl>
-#ifdef REIMAGINED_SHADERS
+#ifdef NOVARIUM_SHADERS
 #import <novarium:novarium/common.glsl>
 #endif
 
@@ -42,7 +42,7 @@ layout(location=1) out Interpolants {
 #endif
     vec2 uv;
     vec3 v_colour;
-#ifdef REIMAGINED_SHADERS
+#ifdef NOVARIUM_SHADERS
     vec3 playerPos;
     vec3 faceNormal;
     vec3 lmAndMat;
@@ -67,7 +67,7 @@ void emitQuadIndicies() {
     gl_PrimitiveIndicesNV[primBase+5] = vertexBase+0;
 }
 
-#ifdef REIMAGINED_SHADERS
+#ifdef NOVARIUM_SHADERS
 void computeQuadInfo(uint id, out vec3 quadNormal, out uint quadMatId) {
     Vertex qV0 = terrainData[id + 0];
     Vertex qV1 = terrainData[id + 1];
@@ -83,7 +83,7 @@ void emitVertex(uint vertexBaseId, uint innerId, vec3 quadNormal, uint quadMatId
     uint outId = (gl_LocalInvocationID.x<<2)+innerId;
     vec3 pos = decodeVertexPosition(V)+originAndBaseData.xyz;
 
-    #if defined(REIMAGINED_SHADERS) && defined(REIMAGINED_WAVING)
+    #if defined(NOVARIUM_SHADERS) && defined(NOVARIUM_WAVING)
     if (atmEnabled()) {
         uint matId = decodeMaterialId(V);
         vec3 exactPre = pos + subchunkOffset.xyz;
@@ -101,7 +101,7 @@ void emitVertex(uint vertexBaseId, uint innerId, vec3 quadNormal, uint quadMatId
     float fogLerp = clamp(computeFogLerp(exactPos, isCylindricalFog, fogStart, fogEnd) * fogColour.a, 0, 1);
     OUT[outId].fogLerp = float16_t(fogLerp);
     #endif
-    #ifdef REIMAGINED_SHADERS
+    #ifdef NOVARIUM_SHADERS
     OUT[outId].playerPos = exactPos;
     vec2 rawLm = decodeLightUV(V);
     vec2 lmCoord = clamp((rawLm - 0.03125) * 1.06667, 0.0, 1.0);
@@ -111,7 +111,7 @@ void emitVertex(uint vertexBaseId, uint innerId, vec3 quadNormal, uint quadMatId
     OUT[outId].uv = decodeVertexUV(V);
 
     vec4 tint = decodeVertexColour(V);
-    #ifdef REIMAGINED_SHADERS
+    #ifdef NOVARIUM_SHADERS
     if (atmEnabled()) {
         OUT[outId].v_colour = tint.rgb;
     } else
@@ -213,7 +213,7 @@ void main() {
     } else {
         vec3 quadNormal = vec3(0.0);
         uint quadMatId = 0u;
-        #ifdef REIMAGINED_SHADERS
+        #ifdef NOVARIUM_SHADERS
         computeQuadInfo(id, quadNormal, quadMatId);
         #endif
         emitVertex(id, 0, quadNormal, quadMatId);
@@ -228,7 +228,7 @@ void main() {
     #else
     vec3 quadNormal = vec3(0.0);
     uint quadMatId = 0u;
-    #ifdef REIMAGINED_SHADERS
+    #ifdef NOVARIUM_SHADERS
     computeQuadInfo(id, quadNormal, quadMatId);
     #endif
     emitVertex(id, 0, quadNormal, quadMatId);

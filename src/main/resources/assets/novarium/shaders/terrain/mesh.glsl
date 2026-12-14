@@ -15,7 +15,7 @@
 #import <novarium:occlusion/scene.glsl>
 #import <novarium:terrain/fog.glsl>
 #import <novarium:terrain/vertex_format.glsl>
-#ifdef REIMAGINED_SHADERS
+#ifdef NOVARIUM_SHADERS
 #import <novarium:novarium/common.glsl>
 #endif
 
@@ -24,12 +24,12 @@
 layout(local_size_x = 16) in;
 layout(triangles, max_vertices=64, max_primitives=32) out;
 
-#if defined(RENDER_FOG) || defined(REIMAGINED_SHADERS)
+#if defined(RENDER_FOG) || defined(NOVARIUM_SHADERS)
 layout(location=1) out Interpolants {
     #ifdef RENDER_FOG
     float fogLerp;
     #endif
-    #ifdef REIMAGINED_SHADERS
+    #ifdef NOVARIUM_SHADERS
     vec3 playerPos;
     #endif
 } OUT[];
@@ -80,7 +80,7 @@ mat4 transformMat;
 
 vec3 computeWavePos(Vertex V) {
     vec3 pos = decodeVertexPosition(V)+origin;
-    #if defined(REIMAGINED_SHADERS) && defined(REIMAGINED_WAVING)
+    #if defined(NOVARIUM_SHADERS) && defined(NOVARIUM_WAVING)
     if (atmEnabled()) {
         uint matId = decodeMaterialId(V);
         vec3 exactPos = pos + subchunkOffset.xyz;
@@ -112,13 +112,13 @@ vec4 pV3;
 
 
 void putVertex(uint id, vec3 pos) {
-    #if defined(RENDER_FOG) || defined(REIMAGINED_SHADERS)
+    #if defined(RENDER_FOG) || defined(NOVARIUM_SHADERS)
     vec3 exactPos = pos+subchunkOffset.xyz;
     #endif
     #ifdef RENDER_FOG
     OUT[id].fogLerp = clamp(computeFogLerp(exactPos, isCylindricalFog, fogStart, fogEnd) * fogColour.a, 0, 1);
     #endif
-    #ifdef REIMAGINED_SHADERS
+    #ifdef NOVARIUM_SHADERS
     OUT[id].playerPos = exactPos;
     #endif
 }

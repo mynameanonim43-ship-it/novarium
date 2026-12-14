@@ -17,8 +17,8 @@ import org.lwjgl.opengl.GL33C;
 import org.lwjgl.opengl.GL43C;
 import org.lwjgl.opengl.GL45C;
 
-public final class ReimaginedPostRenderer {
-   private static final ReimaginedPostRenderer INSTANCE = new ReimaginedPostRenderer();
+public final class NovariumPostRenderer {
+   private static final NovariumPostRenderer INSTANCE = new NovariumPostRenderer();
    private Shader shader;
    private int linearSamplerId = 0;
    private int depthSamplerId = 0;
@@ -26,10 +26,10 @@ public final class ReimaginedPostRenderer {
    private int copyWidth = 0;
    private int copyHeight = 0;
 
-   private ReimaginedPostRenderer() {
+   private NovariumPostRenderer() {
    }
 
-   public static ReimaginedPostRenderer getInstance() {
+   public static NovariumPostRenderer getInstance() {
       return INSTANCE;
    }
 

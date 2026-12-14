@@ -20,7 +20,7 @@ public class MixinBlockRenderer {
       at = @At("HEAD")
    )
    private void nvidium$beginBlockMaterial(BlockRenderContext ctx, ChunkBuildBuffers buffers, CallbackInfo ci) {
-      if (Nvidium.IS_ENABLED && Nvidium.config.enable_reimagined_shaders) {
+      if (Nvidium.IS_ENABLED && Nvidium.config.enable_novarium_shaders) {
          NvidiumMaterialTracker.set(NvidiumMaterialTracker.classifyBlock(ctx.state()));
       } else {
          NvidiumMaterialTracker.clear();

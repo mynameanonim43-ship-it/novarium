@@ -3,7 +3,7 @@ package me.cortex.nvidium.mixin.minecraft;
 import com.mojang.blaze3d.vertex.PoseStack;
 import me.cortex.nvidium.Nvidium;
 import me.cortex.nvidium.shaders.AtmosphereManager;
-import me.cortex.nvidium.shaders.ReimaginedPostRenderer;
+import me.cortex.nvidium.shaders.NovariumPostRenderer;
 import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -29,9 +29,9 @@ public class MixinGameRenderer {
          shift = At.Shift.AFTER
       )
    )
-   private void nvidium$applyReimaginedPost(float partialTicks, long nanoTime, boolean renderLevel, CallbackInfo ci) {
-      if (AtmosphereManager.isActive() && Nvidium.config.reimagined_post_process) {
-         ReimaginedPostRenderer.getInstance().render();
+   private void novarium$applyPost(float partialTicks, long nanoTime, boolean renderLevel, CallbackInfo ci) {
+      if (AtmosphereManager.isActive() && Nvidium.config.novarium_post_process) {
+         NovariumPostRenderer.getInstance().render();
       }
    }
 }

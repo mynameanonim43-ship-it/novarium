@@ -31,13 +31,13 @@ public class ShaderLoader {
          builder.add("RENDER_FOG");
       }
 
-      if (Nvidium.config.enable_reimagined_shaders) {
-         builder.add("REIMAGINED_SHADERS");
-         if (Nvidium.config.reimagined_waving_blocks) {
-            builder.add("REIMAGINED_WAVING");
+      if (Nvidium.config.enable_novarium_shaders) {
+         builder.add("NOVARIUM_SHADERS");
+         if (Nvidium.config.novarium_waving_blocks) {
+            builder.add("NOVARIUM_WAVING");
          }
-         if (Nvidium.config.reimagined_glowing_ores) {
-            builder.add("REIMAGINED_GLOWING_ORES");
+         if (Nvidium.config.novarium_glowing_ores) {
+            builder.add("NOVARIUM_GLOWING_ORES");
          }
       }
 

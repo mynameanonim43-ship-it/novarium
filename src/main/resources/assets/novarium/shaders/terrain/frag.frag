@@ -13,7 +13,7 @@
 
 #import <novarium:occlusion/scene.glsl>
 #import <novarium:terrain/vertex_format.glsl>
-#ifdef REIMAGINED_SHADERS
+#ifdef NOVARIUM_SHADERS
 #import <novarium:novarium/common.glsl>
 #endif
 
@@ -21,7 +21,7 @@
 
 
 layout(location = 0) out vec4 colour;
-#if defined(RENDER_FOG) || defined(TRANSLUCENT_PASS) || defined(REIMAGINED_SHADERS)
+#if defined(RENDER_FOG) || defined(TRANSLUCENT_PASS) || defined(NOVARIUM_SHADERS)
 layout(location = 1) in Interpolants {
     #ifdef RENDER_FOG
     float fogLerp;
@@ -30,7 +30,7 @@ layout(location = 1) in Interpolants {
     vec2 uv;
     vec3 v_colour;
     #endif
-    #ifdef REIMAGINED_SHADERS
+    #ifdef NOVARIUM_SHADERS
     vec3 playerPos;
     #ifdef TRANSLUCENT_PASS
     vec3 faceNormal;
@@ -80,7 +80,7 @@ void applyFog(inout vec3 colour) {
 #endif
 
 
-#ifdef REIMAGINED_SHADERS
+#ifdef NOVARIUM_SHADERS
 float nvHash(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * 0.1031);
     p3 += dot(p3, p3.yzx + 33.33);
@@ -168,7 +168,7 @@ void main() {
 
 
     #ifdef TRANSLUCENT_PASS
-    #ifdef REIMAGINED_SHADERS
+    #ifdef NOVARIUM_SHADERS
     if (atmEnabled()) {
         vec3 nPlayerDir = normalize(playerPos);
         float lViewPos = length(playerPos);
@@ -353,7 +353,7 @@ void main() {
     if (colour.a < getVertexAlphaCutoff(alphaCutoff)) discard;
     colour.a = 1;
 
-    #ifdef REIMAGINED_SHADERS
+    #ifdef NOVARIUM_SHADERS
     if (atmEnabled()) {
         vec3 nPlayerDir = normalize(playerPos);
         float lViewPos = length(playerPos);
@@ -434,7 +434,7 @@ void main() {
         } else if (matId == MAT_EMISSIVE) {
             emission = GetLuminance(colour.rgb) * 2.2;
         }
-        #ifdef REIMAGINED_GLOWING_ORES
+        #ifdef NOVARIUM_GLOWING_ORES
         else if (matId == MAT_GLOWING_ORE) {
             vec2 uv0 = decodeVertexUV(terrainData[(quadId << 2) + 0u]);
             vec2 uv1 = decodeVertexUV(terrainData[(quadId << 2) + 1u]);

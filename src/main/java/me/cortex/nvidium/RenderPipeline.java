@@ -260,7 +260,7 @@ public class RenderPipeline {
             this.sectionManager.commitChanges();
             this.uploadStream.commit();
             TickableManager.TickAll();
-            if (Nvidium.config.enable_reimagined_shaders) {
+            if (Nvidium.config.enable_novarium_shaders) {
                AtmosphereManager.getInstance().updateFrame(crm.projection(), crm.modelView(), px, py, pz, Minecraft.getInstance().getFrameTime(), -1L);
             }
             GL42.glEnableClientState(37742);
@@ -268,7 +268,7 @@ public class RenderPipeline {
             GL42.glEnableClientState(36639);
             GL42.glEnableClientState(36672);
             NVVertexBufferUnifiedMemory.glBufferAddressRangeNV(37743, 0, this.sceneUniform.getDeviceAddress(), (long) SCENE_SIZE);
-            if (Nvidium.config.enable_reimagined_shaders) {
+            if (Nvidium.config.enable_novarium_shaders) {
                AtmosphereManager.getInstance().bindUnified(1);
             }
             if (this.prevRegionCount != 0) {
@@ -337,7 +337,7 @@ public class RenderPipeline {
       GL42.glEnableClientState(36639);
       GL42.glEnableClientState(36672);
       NVVertexBufferUnifiedMemory.glBufferAddressRangeNV(37743, 0, this.sceneUniform.getDeviceAddress(), (long) SCENE_SIZE);
-      if (Nvidium.config.enable_reimagined_shaders) {
+      if (Nvidium.config.enable_novarium_shaders) {
          AtmosphereManager.getInstance().bindUnified(1);
       }
       GL42.glEnable(2929);

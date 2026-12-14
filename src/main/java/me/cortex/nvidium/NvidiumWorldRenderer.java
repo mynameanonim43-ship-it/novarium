@@ -6,10 +6,10 @@ import java.util.List;
 import me.cortex.nvidium.gl.RenderDevice;
 import me.cortex.nvidium.managers.AsyncOcclusionTracker;
 import me.cortex.nvidium.managers.SectionManager;
-import me.cortex.nvidium.shaders.ReimaginedCloudRenderer;
-import me.cortex.nvidium.shaders.ReimaginedEndPortalRenderer;
-import me.cortex.nvidium.shaders.ReimaginedPostRenderer;
-import me.cortex.nvidium.shaders.ReimaginedSkyRenderer;
+import me.cortex.nvidium.shaders.NovariumCloudRenderer;
+import me.cortex.nvidium.shaders.NovariumEndPortalRenderer;
+import me.cortex.nvidium.shaders.NovariumPostRenderer;
+import me.cortex.nvidium.shaders.NovariumSkyRenderer;
 import me.cortex.nvidium.util.DownloadTaskStream;
 import me.cortex.nvidium.util.UploadingBufferStream;
 import me.jellysquid.mods.sodium.client.SodiumClientMod;
@@ -60,10 +60,10 @@ public class NvidiumWorldRenderer {
 
    public void reloadShaders() {
       this.renderPipeline.reloadShaders();
-      ReimaginedSkyRenderer.getInstance().reload();
-      ReimaginedCloudRenderer.getInstance().reload();
-      ReimaginedPostRenderer.getInstance().reload();
-      ReimaginedEndPortalRenderer.getInstance().reload();
+      NovariumSkyRenderer.getInstance().reload();
+      NovariumCloudRenderer.getInstance().reload();
+      NovariumPostRenderer.getInstance().reload();
+      NovariumEndPortalRenderer.getInstance().reload();
    }
 
    public void renderFrame(Viewport viewport, ChunkRenderMatrices matrices, double x, double y, double z) {

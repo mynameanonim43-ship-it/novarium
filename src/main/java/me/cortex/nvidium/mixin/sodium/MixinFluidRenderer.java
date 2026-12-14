@@ -22,7 +22,7 @@ public class MixinFluidRenderer {
       at = @At("HEAD")
    )
    private void nvidium$beginFluidMaterial(WorldSlice world, FluidState fluidState, BlockPos pos, BlockPos offset, ChunkBuildBuffers buffers, CallbackInfo ci) {
-      if (Nvidium.IS_ENABLED && Nvidium.config.enable_reimagined_shaders) {
+      if (Nvidium.IS_ENABLED && Nvidium.config.enable_novarium_shaders) {
          NvidiumMaterialTracker.set(NvidiumMaterialTracker.classifyFluid(fluidState));
       } else {
          NvidiumMaterialTracker.clear();
