@@ -91,22 +91,24 @@ vec3 EvaluateOverworldMeteors(vec3 nPlayerPos, float VdotU, float VdotS) {
 
     float t = atmTime();
     vec3 meteors = vec3(0.0);
+    const float PERIODS[6] = float[6](9.5, 12.5, 15.5, 19.0, 23.5, 28.0);
 
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 6; i++) {
         float fi = float(i);
-        float periodLen = (i == 0) ? 17.0 : ((i == 1) ? 23.0 : 31.0);
-        float phaseSec = mod(t + fi * 9.3, periodLen);
-        float cycleIdx = floor((t + fi * 9.3) / periodLen);
+        float periodLen = PERIODS[i];
+        float shiftedT = t + fi * 5.7;
+        float phaseSec = mod(shiftedT, periodLen);
+        float cycleIdx = floor(shiftedT / periodLen);
 
-        if (skyHash12(vec2(cycleIdx, fi + 19.1)) > 0.62) continue;
+        if (skyHash12(vec2(cycleIdx, fi + 19.1)) > 0.78) continue;
 
-        float activeWindow = mix(1.25, 1.75, skyHash12(vec2(cycleIdx, fi + 27.4)));
+        float activeWindow = mix(2.25, 3.25, skyHash12(vec2(cycleIdx, fi + 27.4)));
         if (phaseSec >= activeWindow) continue;
 
         float prog = phaseSec / activeWindow;
 
         float az = skyHash12(vec2(cycleIdx, fi + 1.7)) * 6.2831853;
-        float startY = mix(0.38, 0.84, skyHash12(vec2(cycleIdx, fi + 4.3)));
+        float startY = mix(0.26, 0.72, skyHash12(vec2(cycleIdx, fi + 4.3)));
         float startHoriz = sqrt(max(1.0 - startY * startY, 0.0001));
         vec3 startDir = normalize(vec3(cos(az) * startHoriz, startY, sin(az) * startHoriz));
 
@@ -119,25 +121,28 @@ vec3 EvaluateOverworldMeteors(vec3 nPlayerPos, float VdotU, float VdotS) {
         float horizAmt = mix(0.55, 0.95, skyHash12(vec2(cycleIdx, fi + 15.2)));
         vec3 velDir = normalize(tangDown * slope + tangH * (sideSign * horizAmt));
 
-        float travel = mix(0.28, 0.48, skyHash12(vec2(cycleIdx, fi + 23.5)));
+        float travel = mix(0.36, 0.56, skyHash12(vec2(cycleIdx, fi + 23.5)));
         vec3 headDir = normalize(startDir + velDir * (prog * travel));
+        if (dot(nPlayerPos, headDir) < 0.25) continue;
 
-        vec3 d = nPlayerPos - headDir;
-        float along = dot(d, -velDir);
-        float perp = length(d + velDir * along);
+        vec3 localVel = normalize(velDir - headDir * dot(velDir, headDir));
+        vec3 planeN = normalize(cross(headDir, localVel));
+        float perp = abs(dot(nPlayerPos, planeN));
+        float along = atan(dot(nPlayerPos, -localVel), dot(nPlayerPos, headDir));
 
-        float tailLen = mix(0.13, 0.21, skyHash12(vec2(cycleIdx, fi + 29.1))) * (0.55 + 0.45 * prog);
+        float tailLen = mix(0.28, 0.46, skyHash12(vec2(cycleIdx, fi + 29.1))) * (0.65 + 0.35 * prog);
         float alongNorm = clamp01(along / max(tailLen, 0.001));
-        float inTail = smoothstep(-0.003, 0.002, along) * (1.0 - smoothstep(0.85, 1.0, alongNorm));
+        float inTail = smoothstep(-0.003, 0.002, along) * (1.0 - smoothstep(0.84, 1.0, alongNorm));
 
-        float flareEnv = smoothstep(0.0, 0.25, prog)
+        float flareEnv = smoothstep(0.0, 0.22, prog)
                        * (0.45 + 0.85 * exp(-pow2((prog - 0.68) * 4.2)))
                        * (1.0 - smoothstep(0.76, 1.0, prog));
 
         float sparkle = 0.82 + 0.18 * sin(along * 140.0 - prog * 34.0 + fi * 9.0);
-        float tailCore = inTail * exp(-perp * mix(920.0, 340.0, alongNorm)) * pow(max(1.0 - alongNorm, 0.0001), 1.65) * sparkle;
-        float tailHalo = inTail * exp(-perp * mix(260.0, 130.0, alongNorm)) * pow(max(1.0 - alongNorm, 0.0001), 2.2) * 0.32;
-        float headCore = exp(-length(d) * 620.0) * 3.8 + exp(-length(d) * 180.0) * 0.55;
+        float tailCore = inTail * exp(-perp * mix(900.0, 310.0, alongNorm)) * pow(max(1.0 - alongNorm, 0.0001), 1.40) * sparkle;
+        float tailHalo = inTail * exp(-perp * mix(250.0, 120.0, alongNorm)) * pow(max(1.0 - alongNorm, 0.0001), 1.9) * 0.40;
+        float headDist = length(nPlayerPos - headDir);
+        float headCore = exp(-headDist * 560.0) * 4.2 + exp(-headDist * 165.0) * 0.65;
 
         float colSeed = skyHash12(vec2(cycleIdx, fi + 33.7));
         vec3 headCol;
@@ -160,7 +165,7 @@ vec3 EvaluateOverworldMeteors(vec3 nPlayerPos, float VdotU, float VdotS) {
         vec3 trailCol = mix(headCol, midCol, smoothstep(0.0, 0.38, alongNorm));
         trailCol = mix(trailCol, tipCol, smoothstep(0.38, 0.92, alongNorm));
 
-        vec3 mCol = headCol * headCore + trailCol * (tailCore * 1.45 + tailHalo);
+        vec3 mCol = headCol * headCore + trailCol * (tailCore * 1.65 + tailHalo);
         meteors += mCol * flareEnv;
     }
 
