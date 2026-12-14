@@ -45,6 +45,8 @@
   "novarium.options.cloud_style.blocky": "Blocky",
   "novarium.options.novarium_night_nebula.name": "Night Nebulae",
   "novarium.options.novarium_night_nebula.tooltip": "Adds drifting sapphire and violet cosmic nebula dust bands to clear Overworld night skies.",
+  "novarium.options.novarium_shooting_meteors.name": "Shooting Meteors",
+  "novarium.options.novarium_shooting_meteors.tooltip": "Spawns occasional realistic falling meteors with multi-color atmospheric ionization trails across clear Overworld night skies (100% GPU, 0 MB extra VRAM).",
   "novarium.options.novarium_aurora_mode.name": "Aurora Borealis",
   "novarium.options.novarium_aurora_mode.tooltip": "Controls glowing emerald and violet Aurora Borealis curtains in clear Overworld night skies.\nOff: Disabled\nSnowy Only: Appears only in snowy biomes\nAll Biomes: Appears across all Overworld biomes at night",
   "novarium.options.novarium_aurora_mode.off": "Off",

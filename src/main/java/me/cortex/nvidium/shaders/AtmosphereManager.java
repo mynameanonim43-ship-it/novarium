@@ -50,6 +50,7 @@ import org.lwjgl.opengl.NVVertexBufferUnifiedMemory;
 import org.lwjgl.system.MemoryUtil;
 
 import java.nio.ByteBuffer;
+import java.util.Arrays;
 
 public final class AtmosphereManager {
    public static final int UBO_SIZE = 384;
@@ -252,6 +253,14 @@ public final class AtmosphereManager {
          this.lastLevel = level;
          this.smoothWetness = 0.0F;
          this.smoothStormFlash = 0.0F;
+         this.dragonLightStrength = 0.0F;
+         this.smoothDragonPresence = 0.0F;
+         this.portalScanCooldown = 0.0F;
+         this.lastScanX = Double.NaN;
+         this.lastScanY = Double.NaN;
+         this.lastScanZ = Double.NaN;
+         this.lastScanDim = DIM_NONE;
+         Arrays.fill(this.portalData, 0.0F);
       }
 
       long now = System.nanoTime();
@@ -567,7 +576,8 @@ public final class AtmosphereManager {
             | (roundSunMoon ? 2 : 0)
             | (realisticFluids ? 4 : 0)
             | (realisticClouds ? 8 : 0)
-            | (Nvidium.config.novarium_bloom ? 16 : 0);
+            | (Nvidium.config.novarium_bloom ? 16 : 0)
+            | (Nvidium.config.novarium_shooting_meteors ? 32 : 0);
       MemoryUtil.memPutInt(ptr + 272L, moonPhaseIdx);
       MemoryUtil.memPutInt(ptr + 276L, skyFlags);
       MemoryUtil.memPutInt(ptr + 280L, auroraOrd);

@@ -13,36 +13,41 @@ layout(binding = 2) uniform sampler2D depthtex0;
 vec3 GetPortalVolumetricAura(vec3 camPos, vec3 rayDir, float maxDist, vec4 portal, float dither) {
     if (portal.w < 0.5) return vec3(0.0);
     vec3 rel = portal.xyz - camPos;
-    float camDist = length(rel);
-    float closeFade = smoothstep(0.5, 2.2, camDist);
-    if (closeFade <= 0.001) return vec3(0.0);
+    float along = dot(rel, rayDir);
+    if (along <= 0.0) return vec3(0.0);
 
-    float proj = clamp(dot(rel, rayDir), 0.0, maxDist);
+    float camDist = length(rel);
+    float closeFade = smoothstep(0.6, 2.4, camDist);
+    float occFade = smoothstep(along - 0.85, along + 0.15, maxDist);
+    if (closeFade <= 0.001 || occFade <= 0.001) return vec3(0.0);
+
+    float proj = clamp(along, 0.0, min(maxDist, camDist + 1.5));
     vec3 closest = camPos + rayDir * proj;
     float dPerp = length(closest - portal.xyz);
-    float pathVis = smoothstep(0.0, 2.5, maxDist);
+    float pathVis = smoothstep(0.0, 2.5, maxDist) * occFade;
     float shimmer = 0.85 + 0.15 * sin(atmTime() * 2.2 + dither * 1.5);
 
     if (portal.w < 1.5) {
         // Nether Portal: soft pulsing purple-magenta volumetric halo in air
-        float halo = exp(-dPerp * 0.58) * smoothstep(7.5, 0.7, dPerp);
-        return vec3(0.72, 0.14, 0.96) * halo * closeFade * pathVis * shimmer * 0.36;
+        float halo = exp(-dPerp * 0.72) * smoothstep(5.2, 0.6, dPerp);
+        return vec3(0.68, 0.16, 0.92) * halo * closeFade * pathVis * shimmer * 0.20;
     }
 
     // End Portal (Option 4B Indigo-Cyan) & End Gateway (Violet-Cyan): halo + rising cosmic aura
-    float baseHalo = exp(-dPerp * 0.52) * smoothstep(8.5, 0.8, dPerp);
+    float baseHalo = exp(-dPerp * 0.58) * smoothstep(7.2, 0.8, dPerp);
     vec3 auraCenter = portal.xyz + vec3(0.0, 2.2, 0.0);
-    float projA = clamp(dot(auraCenter - camPos, rayDir), 0.0, maxDist);
+    float alongA = dot(auraCenter - camPos, rayDir);
+    float projA = clamp(alongA, 0.0, maxDist);
     vec3 closestA = camPos + rayDir * projA;
     vec3 diffA = closestA - auraCenter;
     float auraDist = length(vec3(diffA.x, diffA.y * 0.45, diffA.z));
     float riseNoise = textureLod(noisetex, vec2(closestA.x + closestA.z, closestA.y * 0.4 - atmTime() * 0.35) * 0.08, 0.0).r;
-    float risingAura = exp(-auraDist * 0.48) * smoothstep(7.5, 0.6, auraDist) * (0.55 + 0.45 * riseNoise);
+    float risingAura = exp(-auraDist * 0.52) * smoothstep(6.8, 0.6, auraDist) * (0.55 + 0.45 * riseNoise);
 
     vec3 col = (portal.w < 2.5)
         ? mix(vec3(0.14, 0.48, 0.96), vec3(0.20, 0.86, 1.02), riseNoise)
         : mix(vec3(0.45, 0.24, 1.05), vec3(0.22, 0.82, 1.05), riseNoise);
-    return col * (baseHalo * 0.28 + risingAura * 0.34) * closeFade * pathVis * shimmer;
+    return col * (baseHalo * 0.24 + risingAura * 0.28) * closeFade * pathVis * shimmer;
 }
 
 void ApplyDragonCosmicLighting(inout vec3 color, vec3 camPos, vec3 playerPos, vec3 nPlayerPos, float lViewPos, float depth, vec3 dpx, vec3 dpy) {
@@ -198,8 +203,8 @@ void main() {
             vec3 aura = GetPortalVolumetricAura(camPos, nPlayerPos, lViewPos, portal0, dither)
                       + GetPortalVolumetricAura(camPos, nPlayerPos, lViewPos, portal1, dither);
             if (dot(aura, aura) > 1e-6) {
-                ApplyNovariumTonemap(aura);
-                color = clamp01(color + aura * 0.45);
+                aura = aura / (1.0 + aura);
+                color = clamp01(color + aura * 0.42);
             }
         }
         if (doDragonGlow) {
@@ -209,8 +214,9 @@ void main() {
 
     if (atmBloomEnabled()) {
         float depthVal = textureLod(depthtex0, uv, 0.0).r;
-        float dayDamp = (atmIsOverworld() && depthVal < 0.999999)
-            ? mix(1.0, 0.35, atmSunVisibility() * (1.0 - atmRainFactor()))
+        bool isFg = depthVal < 0.999999;
+        float fgDamp = (atmIsOverworld() && isFg)
+            ? mix(0.72, 0.35, atmSunVisibility() * (1.0 - atmRainFactor()))
             : 1.0;
 
         vec2 texel = 1.0 / max(atmScreenSize(), vec2(1.0));
@@ -218,19 +224,25 @@ void main() {
         const vec2 DIAG[4] = vec2[4](vec2(-1.0, -1.0), vec2(1.0, -1.0), vec2(-1.0, 1.0), vec2(1.0, 1.0));
         const vec2 CARD[4] = vec2[4](vec2(-1.0, 0.0), vec2(1.0, 0.0), vec2(0.0, -1.0), vec2(0.0, 1.0));
         for (int i = 0; i < 4; i++) {
-            vec3 sA = textureLod(sceneTex, clamp(uv + DIAG[i] * texel * 4.5, vec2(0.002), vec2(0.998)), 0.0).rgb;
+            vec2 uvA = clamp(uv + DIAG[i] * texel * 4.5, vec2(0.002), vec2(0.998));
+            vec3 sA = textureLod(sceneTex, uvA, 0.0).rgb;
+            float dA = textureLod(depthtex0, uvA, 0.0).r;
+            float skyGuardA = (isFg && dA >= 0.999999) ? 0.10 : 1.0;
             float peakA = max(sA.r, max(sA.g, sA.b));
             float lumA = GetLuminance(sA);
-            float wA = smoothstep(0.89, 0.995, peakA) * smoothstep(0.76, 0.99, lumA);
+            float wA = smoothstep(0.89, 0.995, peakA) * smoothstep(0.76, 0.99, lumA) * skyGuardA;
             bloomAcc += sA * (wA * 0.14);
 
-            vec3 sB = textureLod(sceneTex, clamp(uv + CARD[i] * texel * 11.0, vec2(0.002), vec2(0.998)), 0.0).rgb;
+            vec2 uvB = clamp(uv + CARD[i] * texel * 11.0, vec2(0.002), vec2(0.998));
+            vec3 sB = textureLod(sceneTex, uvB, 0.0).rgb;
+            float dB = textureLod(depthtex0, uvB, 0.0).r;
+            float skyGuardB = (isFg && dB >= 0.999999) ? 0.10 : 1.0;
             float peakB = max(sB.r, max(sB.g, sB.b));
             float lumB = GetLuminance(sB);
-            float wB = smoothstep(0.89, 0.995, peakB) * smoothstep(0.76, 0.99, lumB);
+            float wB = smoothstep(0.89, 0.995, peakB) * smoothstep(0.76, 0.99, lumB) * skyGuardB;
             bloomAcc += sB * (wB * 0.11);
         }
-        color = clamp01(color + bloomAcc * (0.26 * dayDamp));
+        color = clamp01(color + bloomAcc * (0.26 * fgDamp));
     }
 
     ApplyNovariumColorGrade(color);

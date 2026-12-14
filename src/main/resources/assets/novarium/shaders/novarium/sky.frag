@@ -77,6 +77,96 @@ vec3 EvaluateNightStars(vec3 nPlayerPos, float VdotU, float VdotS) {
     return (col1 * star1 * tw1 * 1.45 + col2 * star2) * starVis;
 }
 
+vec3 EvaluateOverworldMeteors(vec3 nPlayerPos, float VdotU, float VdotS) {
+    if (VdotU <= 0.04) return vec3(0.0);
+
+    float meteorVis = smoothstep(0.04, 0.22, VdotU)
+                    * smoothstep(0.08, 0.45, atmNightFactor())
+                    * (1.0 - atmRainFactor())
+                    * (1.0 - 0.85 * atmSunVisibility())
+                    * (1.0 - pow(min1(abs(VdotS) * 1.01), 64.0))
+                    * (1.0 - GetCaveFactor())
+                    * (1.0 - atmDarknessFactor());
+    if (meteorVis <= 0.001) return vec3(0.0);
+
+    float t = atmTime();
+    vec3 meteors = vec3(0.0);
+
+    for (int i = 0; i < 3; i++) {
+        float fi = float(i);
+        float periodLen = (i == 0) ? 17.0 : ((i == 1) ? 23.0 : 31.0);
+        float phaseSec = mod(t + fi * 9.3, periodLen);
+        float cycleIdx = floor((t + fi * 9.3) / periodLen);
+
+        if (skyHash12(vec2(cycleIdx, fi + 19.1)) > 0.62) continue;
+
+        float activeWindow = mix(1.25, 1.75, skyHash12(vec2(cycleIdx, fi + 27.4)));
+        if (phaseSec >= activeWindow) continue;
+
+        float prog = phaseSec / activeWindow;
+
+        float az = skyHash12(vec2(cycleIdx, fi + 1.7)) * 6.2831853;
+        float startY = mix(0.38, 0.84, skyHash12(vec2(cycleIdx, fi + 4.3)));
+        float startHoriz = sqrt(max(1.0 - startY * startY, 0.0001));
+        vec3 startDir = normalize(vec3(cos(az) * startHoriz, startY, sin(az) * startHoriz));
+
+        vec3 tangH = normalize(vec3(-sin(az), 0.0, cos(az)));
+        vec3 tangDown = normalize(cross(tangH, startDir));
+        if (tangDown.y > 0.0) tangDown = -tangDown;
+
+        float sideSign = (skyHash12(vec2(cycleIdx, fi + 8.9)) > 0.5) ? 1.0 : -1.0;
+        float slope = mix(0.45, 0.85, skyHash12(vec2(cycleIdx, fi + 12.4)));
+        float horizAmt = mix(0.55, 0.95, skyHash12(vec2(cycleIdx, fi + 15.2)));
+        vec3 velDir = normalize(tangDown * slope + tangH * (sideSign * horizAmt));
+
+        float travel = mix(0.28, 0.48, skyHash12(vec2(cycleIdx, fi + 23.5)));
+        vec3 headDir = normalize(startDir + velDir * (prog * travel));
+
+        vec3 d = nPlayerPos - headDir;
+        float along = dot(d, -velDir);
+        float perp = length(d + velDir * along);
+
+        float tailLen = mix(0.13, 0.21, skyHash12(vec2(cycleIdx, fi + 29.1))) * (0.55 + 0.45 * prog);
+        float alongNorm = clamp01(along / max(tailLen, 0.001));
+        float inTail = smoothstep(-0.003, 0.002, along) * (1.0 - smoothstep(0.85, 1.0, alongNorm));
+
+        float flareEnv = smoothstep(0.0, 0.25, prog)
+                       * (0.45 + 0.85 * exp(-pow2((prog - 0.68) * 4.2)))
+                       * (1.0 - smoothstep(0.76, 1.0, prog));
+
+        float sparkle = 0.82 + 0.18 * sin(along * 140.0 - prog * 34.0 + fi * 9.0);
+        float tailCore = inTail * exp(-perp * mix(920.0, 340.0, alongNorm)) * pow(max(1.0 - alongNorm, 0.0001), 1.65) * sparkle;
+        float tailHalo = inTail * exp(-perp * mix(260.0, 130.0, alongNorm)) * pow(max(1.0 - alongNorm, 0.0001), 2.2) * 0.32;
+        float headCore = exp(-length(d) * 620.0) * 3.8 + exp(-length(d) * 180.0) * 0.55;
+
+        float colSeed = skyHash12(vec2(cycleIdx, fi + 33.7));
+        vec3 headCol;
+        vec3 midCol;
+        vec3 tipCol;
+        if (colSeed < 0.42) {
+            headCol = vec3(2.40, 2.75, 2.95);
+            midCol  = vec3(0.45, 1.95, 2.25);
+            tipCol  = vec3(1.55, 0.85, 0.35);
+        } else if (colSeed < 0.76) {
+            headCol = vec3(2.85, 2.55, 1.95);
+            midCol  = vec3(2.35, 1.30, 0.42);
+            tipCol  = vec3(1.35, 0.52, 0.48);
+        } else {
+            headCol = vec3(2.50, 2.70, 3.05);
+            midCol  = vec3(0.72, 1.28, 2.45);
+            tipCol  = vec3(1.15, 0.72, 1.85);
+        }
+
+        vec3 trailCol = mix(headCol, midCol, smoothstep(0.0, 0.38, alongNorm));
+        trailCol = mix(trailCol, tipCol, smoothstep(0.38, 0.92, alongNorm));
+
+        vec3 mCol = headCol * headCore + trailCol * (tailCore * 1.45 + tailHalo);
+        meteors += mCol * flareEnv;
+    }
+
+    return meteors * meteorVis;
+}
+
 vec3 EvaluateNightNebula(vec3 nPlayerPos, float VdotU, float VdotS) {
     if (VdotU <= 0.04) return vec3(0.0);
     float vis = smoothstep(0.04, 0.36, VdotU)
@@ -107,13 +197,13 @@ vec3 EvaluateNightNebula(vec3 nPlayerPos, float VdotU, float VdotS) {
 }
 
 vec3 GetAuroraBorealis(vec3 nPlayerPos, float VdotU, float dither) {
-    if (VdotU <= 0.16) return vec3(0.0);
+    if (VdotU <= 0.24) return vec3(0.0);
 
     uint auroraMode = atmAuroraMode();
     if (auroraMode == 0u) return vec3(0.0);
 
     float nightClear = max0(1.0 - atmSunVisibility() * 1.4 - atmRainFactor() - atmDarknessFactor());
-    float elevFade = smoothstep(0.16, 0.30, VdotU) * (1.0 - smoothstep(0.84, 0.995, VdotU) * 0.25);
+    float elevFade = smoothstep(0.24, 0.42, VdotU) * (1.0 - smoothstep(0.86, 0.995, VdotU) * 0.20);
     float visibility = elevFade * nightClear * (1.0 - GetCaveFactor());
     if (auroraMode == 1u) {
         visibility *= atmInSnowy() * 1.3;
@@ -130,10 +220,10 @@ vec3 GetAuroraBorealis(vec3 nPlayerPos, float VdotU, float dither) {
     const int sampleCount = 32;
     for (int i = 0; i < sampleCount; i++) {
         float h = (float(i) + bayer) / float(sampleCount);
-        float planeHeight = 1.0 + h * 1.75;
+        float planeHeight = 1.38 + h * 1.85;
         vec2 flowP = skyXZ * planeHeight * 0.38;
 
-        // 3 taller upright winding ribbons aligned along Minecraft's North-South meridian (Z axis)
+        // 3 taller high-altitude slender winding ribbons along North-South meridian
         float sharedCurve = sin(flowP.y * 2.45 + t * 0.28) * 0.46
                           + sin(flowP.y * 4.60 - t * 0.21) * 0.24
                           + sin(flowP.y * 7.20 + t * 0.34) * 0.09;
@@ -146,9 +236,9 @@ vec3 GetAuroraBorealis(vec3 nPlayerPos, float VdotU, float dither) {
         float d1 = flowP.x        - w1;
         float d2 = flowP.x - 0.48 - w2;
 
-        float b0 = exp(-pow2(d0) * 135.0) + exp(-pow2(d0) * 36.0) * 0.08;
-        float b1 = exp(-pow2(d1) * 135.0) + exp(-pow2(d1) * 36.0) * 0.08;
-        float b2 = exp(-pow2(d2) * 135.0) + exp(-pow2(d2) * 36.0) * 0.08;
+        float b0 = exp(-pow2(d0) * 210.0) + exp(-pow2(d0) * 62.0) * 0.05;
+        float b1 = exp(-pow2(d1) * 210.0) + exp(-pow2(d1) * 62.0) * 0.05;
+        float b2 = exp(-pow2(d2) * 210.0) + exp(-pow2(d2) * 62.0) * 0.05;
         float curtain = max(max(b0, b1), b2);
 
         if (curtain > 0.002) {
@@ -157,9 +247,9 @@ vec3 GetAuroraBorealis(vec3 nPlayerPos, float VdotU, float dither) {
 
             float vertProfile = smoothstep(0.0, 0.08, h) * pow(1.0 - h, 1.05);
 
-            vec3 colEmerald = vec3(0.55, 8.4, 4.2);
-            vec3 colTeal    = vec3(0.40, 5.0, 6.0);
-            vec3 colViolet  = vec3(5.2, 1.4, 8.6);
+            vec3 colEmerald = vec3(0.50, 6.8, 3.6);
+            vec3 colTeal    = vec3(0.35, 4.2, 5.2);
+            vec3 colViolet  = vec3(3.6, 1.1, 6.2);
 
             vec3 col = mix(colEmerald, colTeal, smoothstep(0.18, 0.50, h));
             col = mix(col, colViolet, smoothstep(0.42, 0.82, h));
@@ -168,7 +258,7 @@ vec3 GetAuroraBorealis(vec3 nPlayerPos, float VdotU, float dither) {
         }
     }
 
-    return aurora * (0.58 / float(sampleCount)) * visibility;
+    return aurora * (0.44 / float(sampleCount)) * visibility;
 }
 
 vec3 GetRainbow(vec3 nPlayerPos, vec3 sunDir, float VdotU, float dither) {
@@ -583,6 +673,9 @@ void main() {
     color += GetStylizedSunAndMoon(nPlayerPos, atmSunDir(), VdotU, dither);
     color += EvaluateNightStars(nPlayerPos, VdotU, VdotS);
 
+    if (atmMeteorsEnabled()) {
+        color += EvaluateOverworldMeteors(nPlayerPos, VdotU, VdotS);
+    }
     if (atmNebulaEnabled()) {
         color += EvaluateNightNebula(nPlayerPos, VdotU, VdotS);
     }

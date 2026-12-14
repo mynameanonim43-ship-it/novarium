@@ -78,6 +78,7 @@ bool atmRoundSunMoon() { return (featureFlags.y & 2u) != 0u; }
 bool atmRealisticFluids() { return (featureFlags.y & 4u) != 0u; }
 bool atmRealisticClouds() { return (featureFlags.y & 8u) != 0u; }
 bool atmBloomEnabled() { return (featureFlags.y & 16u) != 0u; }
+bool atmMeteorsEnabled() { return (featureFlags.y & 32u) != 0u; }
 uint atmAuroraMode() { return featureFlags.z; }
 bool atmAuroraEnabled() { return featureFlags.z != 0u; }
 bool atmCloudsEnabled() { return featureFlags.w != 0u; }
@@ -184,22 +185,22 @@ NovariumPalette BuildNovariumPalette() {
     p.nightLowerCol = p.nightHorizonCol * 0.78;
 
     // Scene Direct & Ambient Lighting
-    vec3 daySunNoon = vec3(1.06, 0.96, 0.76);
-    vec3 daySunGolden = vec3(1.20, 0.58, 0.28);
+    vec3 daySunNoon = vec3(0.98, 0.90, 0.74);
+    vec3 daySunGolden = vec3(1.18, 0.58, 0.28);
     vec3 clearDaySun = mix(daySunGolden, daySunNoon, noonFactor);
 
-    vec3 dayAmbNoon = mix(vec3(0.28, 0.42, 0.64), biomeSky * 0.60 + vec3(0.20, 0.28, 0.42), 0.45);
-    vec3 dayAmbGolden = vec3(0.44, 0.34, 0.44);
+    vec3 dayAmbNoon = mix(vec3(0.40, 0.52, 0.72), biomeSky * 0.64 + vec3(0.28, 0.36, 0.50), 0.45);
+    vec3 dayAmbGolden = vec3(0.54, 0.43, 0.50);
     vec3 clearDayAmb = mix(dayAmbGolden, dayAmbNoon, noonFactor);
 
-    vec3 moonDirect = vec3(0.11, 0.14, 0.23) * (0.50 + 0.45 * gammaBoost);
-    vec3 moonAmb = vec3(0.075, 0.105, 0.175) * (0.95 + 0.55 * gammaBoost);
+    vec3 moonDirect = vec3(0.125, 0.155, 0.24) * (0.55 + 0.45 * gammaBoost);
+    vec3 moonAmb = vec3(0.11, 0.145, 0.22) * (0.95 + 0.55 * gammaBoost);
 
     vec3 clearDirect = mix(moonDirect, clearDaySun, sunVis2);
     vec3 clearAmb = mix(moonAmb, clearDayAmb, sunVis2);
 
-    vec3 stormDirect = mix(vec3(0.06, 0.075, 0.11), vec3(0.30, 0.33, 0.40), sunVis2);
-    vec3 stormAmb = mix(vec3(0.10, 0.13, 0.19), vec3(0.36, 0.40, 0.48), sunVis2) * (0.92 + 0.30 * gammaBoost);
+    vec3 stormDirect = mix(vec3(0.075, 0.09, 0.13), vec3(0.32, 0.35, 0.42), sunVis2);
+    vec3 stormAmb = mix(vec3(0.13, 0.16, 0.22), vec3(0.42, 0.46, 0.54), sunVis2) * (0.92 + 0.30 * gammaBoost);
 
     p.sunLightCol = mix(clearDirect, stormDirect, rain);
     p.ambientSkyCol = mix(clearAmb, stormAmb, rain);
@@ -465,8 +466,10 @@ void ApplyNovariumLighting(
     float noonFactor = atmNoonFactor();
     float shadowTime = atmShadowTime();
 
-    float sunWrap = (subsurfaceMode != 0) ? 1.0 : clamp01(NdotL * 0.68 + 0.32);
-    vec3 directVisibility = vec3(sunWrap * shadowTime * pow2(skyQuad));
+    float halfLambert = NdotL * 0.5 + 0.5;
+    float sunWrap = (subsurfaceMode != 0) ? 1.0 : mix(0.16, 1.0, smoothstep(0.0, 1.0, pow(max(halfLambert, 0.0001), 1.25)));
+    float skyDirectFalloff = skyQuad * sqrt1(skyLin);
+    vec3 directVisibility = vec3(sunWrap * shadowTime * skyDirectFalloff);
     shadowMultOut = directVisibility;
 
     float daylightDecay = skyCurve * (1.0 - rain) * sunVis;
@@ -481,23 +484,28 @@ void ApplyNovariumLighting(
     float heldDaySuppress = 1.0 - 0.92 * daylightDecay;
     ApplyDynamicLights(worldPos, normalM, heldDaySuppress, blockLighting, dynamicGlow);
 
-    float skyAmbWeight = mix(skyCurve, pow3(skyCurve) * 0.92, rain * 0.75);
-    float hemisphereLift = 0.82 + 0.18 * (NdotU * 0.5 + 0.5);
+    float skyAmbWeight = mix(smoothstep(0.0, 0.04, skyLin) * pow(max(skyLin, 0.0001), 0.82), pow2(skyCurve) * 0.94, rain * 0.65);
+    float hemisphereLift = 0.88 + 0.12 * (NdotU * 0.5 + 0.5);
     vec3 sunContrib = pal.sunLightCol * directVisibility;
     vec3 skyAmbContrib = pal.ambientSkyCol * skyAmbWeight * hemisphereLift;
+
+    // Subtle warm sunlit ground bounce on shaded undersides and vertical walls
+    float bounceFace = max0(-NdotU) * 0.58 + (1.0 - abs(NdotU)) * 0.32;
+    vec3 groundBounce = mix(vec3(0.16, 0.17, 0.20), vec3(0.28, 0.25, 0.20), sunVis)
+                      * (bounceFace * skyCurve * (0.35 + 0.65 * (1.0 - rain)) * (0.45 + 0.55 * sunVis));
 
     // Gentle directional face separation preserving baked AO/tint
     float faceContrast = 1.0;
     if (subsurfaceMode == 0) {
-        faceContrast = (1.0 + 0.045 * absNdotN) * (1.0 + 0.065 * pow2(absNdotE));
+        faceContrast = (1.0 + 0.032 * absNdotN) * (1.0 + 0.045 * pow2(absNdotE));
         if (noonFactor < 0.85 && sunVis > 0.2) {
-            sunContrib *= 1.0 + pow2(absNdotE) * 0.30;
+            sunContrib *= 1.0 + pow2(absNdotE) * 0.22;
         }
     }
 
     float closeLightLift = 1.0 + max0(88.0 - lViewPos) * (0.0016 * (1.0 - sunVis * sunVis) + 0.004 * rain);
     vec3 lightningTint = vec3(0.48, 0.60, 0.92) * (atmStormFlash() * 0.85 * skyCurve * (0.45 + 0.55 * max0(NdotU)));
-    vec3 sceneLighting = (sunContrib + skyAmbContrib + lightningTint) * closeLightLift;
+    vec3 sceneLighting = (sunContrib + skyAmbContrib + groundBounce + lightningTint) * closeLightLift;
     vec3 ambientFloor = EvaluateAmbientFloor(skyCurve);
 
     vec3 lightHighlight = vec3(0.0);
@@ -622,7 +630,8 @@ void ApplyNovariumColorGrade(inout vec3 color) {
     float cMin = min(color.r, min(color.g, color.b));
     float sat = (cMax > 1e-4) ? ((cMax - cMin) / cMax) : 0.0;
 
-    float vibGain = 1.0 + (1.0 - sat) * 0.16;
+    float lumaMask = smoothstep(0.03, 0.22, luma);
+    float vibGain = 1.0 + (1.0 - sat) * 0.16 * lumaMask;
     vec3 graded = mix(vec3(luma), color, vibGain);
     graded = mix(graded, graded * graded * (3.0 - 2.0 * graded), 0.08);
     color = clamp01(graded);

@@ -19,7 +19,7 @@ Based on [Nvidium](https://github.com/MCRcortex/nvidium) by **Cortex** (`LGPL-3.
 ---
 
 ## Built-in Shader Features (All Live-Toggleable)
-- **Overworld Atmosphere:** Rayleigh-inspired sky gradients, **Round Sun** with corona rays & **3D Cratered Moon** with curved lunar phases (`Round` / `Square` toggle), **Aurora Borealis** (`Off` / `Snowy Only` / `All Biomes`), **After-Rain Rainbow**, **Night Nebulae**, and **Glowing Ores**.
+- **Overworld Atmosphere & Lighting:** Smooth Half-Lambert sunlight with indirect ground bounce for shaded terrain, **Round Sun** with crisp corona & **3D Cratered Moon** with curved lunar phases (`Round` / `Square` toggle), high slender **Aurora Borealis** (`Off` / `Snowy Only` / `All Biomes`), multi-color **Shooting Meteors**, 30-second smooth-drying **Wet Ground, Puddles & After-Rain Rainbow**, thin forked lightning, **Night Nebulae**, **Dynamic Held Light**, and **Glowing Ores**.
 - **Volumetric Clouds:** Choose between **Realistic** fluffy cumulus clouds (Beer-Lambert raymarch + silver lining) or crisp **Blocky** clouds (`Cloud Style` toggle).
 - **Water & Lava Styles:** Switch live between **Realistic** (multi-octave waves, Fresnel reflections, sunlit caustics, and flowing basalt-crust magma) and **Blocky** (`Water & Lava Style` toggle).
 - **The End Cosmos:** 360° starfield & shooting comets, **Gargantua Black Hole** with gravitational lensing, Doppler accretion disk & polar jets, **Void Maelstrom**, **Ender Dragon-reactive cosmic storm**, **End Void Mist**, and **Ender Dragon cosmic lighting** (compatible with Vanilla & Epic Fight).
